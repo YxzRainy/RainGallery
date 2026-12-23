@@ -12,10 +12,15 @@ function mulberry32(seed) {
   }
 }
 
+// Repeat a single tile past the right edge even at the end of its travel.
 function makeStrip(parent, tileW, draw) {
   const g = el('g', {}, parent)
-  draw(el('g', {}, g))
-  draw(el('g', { transform: `translate(${tileW - 1},0)` }, g))
+  const id = 'coast-' + parent.childElementCount
+  const tile = el('g', { id }, g)
+  draw(tile)
+  for (let x = tileW; x < WORLD.w + tileW; x += tileW) {
+    el('use', { href: '#' + id, x }, g)
+  }
   return { g, tileW }
 }
 
@@ -143,71 +148,18 @@ function flower(parent, x, y, color) {
   el('circle', { cx: x + 1, cy: y - 14, r: 1.45, fill: '#F6E7A8' }, parent)
 }
 
-function bush(parent, x, y, s) {
-  el('ellipse', { cx: x, cy: y, rx: 26 * s, ry: 11 * s, fill: '#5E7A48' }, parent)
-  el('ellipse', { cx: x - 14 * s, cy: y - 4 * s, rx: 15 * s, ry: 9 * s, fill: '#6E8B56' }, parent)
-  el('ellipse', { cx: x + 13 * s, cy: y - 3 * s, rx: 13 * s, ry: 8 * s, fill: '#4C6840' }, parent)
-}
-
-function icePlant(parent, x, y) {
-  for (let i = 0; i < 5; i++) {
-    const a = -2.5 + i * 0.42
-    const len = 14 + (i % 3) * 6
-    const x2 = x + Math.cos(a) * len
-    const y2 = y + Math.sin(a) * len * 0.45 - 3
-    el('path', {
-      d: `M ${x} ${y} Q ${x + Math.cos(a) * len * 0.55} ${y + Math.sin(a) * len * 0.15} ${x2} ${y2}`,
-      stroke: i % 2 ? '#8AA86E' : '#6E9458',
-      'stroke-width': 2.6,
-      fill: 'none',
-      'stroke-linecap': 'round',
-    }, parent)
+// The profile is periodic. Only the phase moves, so paths are built once.
+function swell(parent, y, amplitude, wavelength, speed, attrs, bottom) {
+  const g = el('g', {}, parent)
+  const size = Math.ceil(WORLD.w / wavelength) + 1
+  const arc = wavelength / 4
+  let d = 'M 0 ' + y
+  for (let i = 0; i < size; i++) {
+    d += ` q ${arc} ${-2 * amplitude} ${2 * arc} 0 t ${2 * arc} 0`
   }
-  el('circle', { cx: x + 7, cy: y - 7, r: 3.1, fill: '#E7A0B0' }, parent)
-  el('circle', { cx: x + 13, cy: y - 3, r: 2.2, fill: '#F3C4CC' }, parent)
-}
-
-function rock(parent, x, y, s) {
-  el('path', {
-    d: `M ${x} ${y} Q ${x + 18 * s} ${y - 14 * s} ${x + 38 * s} ${y - 2 * s} Q ${x + 30 * s} ${y + 8 * s} ${x + 10 * s} ${y + 6 * s} Q ${x + 2 * s} ${y + 4 * s} ${x} ${y} Z`,
-    fill: '#8E867C',
-  }, parent)
-  el('path', {
-    d: `M ${x + 8 * s} ${y} Q ${x + 18 * s} ${y - 8 * s} ${x + 28 * s} ${y - 1 * s}`,
-    stroke: '#B3AB9F',
-    'stroke-width': 1.4,
-    fill: 'none',
-    'stroke-linecap': 'round',
-  }, parent)
-}
-
-function wavePath(yBase, amp, k, phase, harm, bottom) {
-  const steps = 110
-  const W = WORLD.w
-  let d = ''
-  for (let i = 0; i <= steps; i++) {
-    const x = (W * i) / steps
-    const p = x * k + phase
-    const y = yBase + Math.sin(p) * amp + Math.sin(p * 2.13 + 0.6) * amp * harm
-    d += `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
-  }
-  d += ` L ${W} ${bottom} L 0 ${bottom} Z`
-  return d
-}
-
-function foamPath(yBase, amp, phase) {
-  const steps = 130
-  const W = WORLD.w
-  let d = ''
-  for (let i = 0; i <= steps; i++) {
-    const x = (W * i) / steps
-    const y =
-      yBase +
-      Math.sin(x * 0.018 + phase) * amp +
-      Math.sin(x * 0.041 - phase * 1.3) * amp * 0.45
-    d += `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
-  }
-  return d
+  if (bottom) d += ` V ${bottom} H 0 Z`
+  el('path', { d, ...attrs }, g)
+  return { strip: { g, tileW: wavelength }, speed }
 }
 
 function grassField(parent, tileW, baseY, seed, opts) {
@@ -297,9 +249,10 @@ export function createScenery(svg, defs) {
     cx: 1180, cy: Y.horizon - 8, rx: 420, ry: 70,
     fill: '#F8E2B8', opacity: 0.45,
   }, root)
-  el('circle', { cx: 1160, cy: 392, r: 210, fill: 'url(#sunHalo)' }, root)
-  el('circle', { cx: 1160, cy: 392, r: 28, fill: '#FFE7B0' }, root)
-  el('circle', { cx: 1160, cy: 392, r: 14, fill: '#FFF8E8' }, root)
+  const sun = el('g', { id: 'sun' }, root)
+  el('circle', { cx: 1160, cy: 438, r: 210, fill: 'url(#sunHalo)' }, sun)
+  el('circle', { cx: 1160, cy: 438, r: 28, fill: '#FFE7B0' }, sun)
+  el('circle', { cx: 1160, cy: 438, r: 14, fill: '#FFF8E8' }, sun)
 
   const farClouds = makeStrip(root, 2000, (g) => {
     cloud(g, 120, 168, 1.15, 0.85)
@@ -366,15 +319,12 @@ export function createScenery(svg, defs) {
     opacity: 0.4,
   }, root)
 
-  const bands = [0, 1, 2, 3].map(() => el('path', { fill: 'none' }, root))
-  bands[0].setAttribute('fill', '#3E8C9A')
-  bands[0].setAttribute('opacity', '0.3')
-  bands[1].setAttribute('fill', '#D7F3EE')
-  bands[1].setAttribute('opacity', '0.14')
-  bands[2].setAttribute('fill', '#1A6574')
-  bands[2].setAttribute('opacity', '0.34')
-  bands[3].setAttribute('fill', '#145E6C')
-  bands[3].setAttribute('opacity', '0.22')
+  const waves = [
+    swell(root, Y.horizon + 26, 5.5, 570, 77, { fill: '#3E8C9A', opacity: 0.3 }, Y.horizon + 130),
+    swell(root, Y.horizon + 58, 4.2, 392, 84, { fill: '#D7F3EE', opacity: 0.14 }, Y.horizon + 110),
+    swell(root, Y.horizon + 92, 8.5, 740, -76, { fill: '#1A6574', opacity: 0.34 }, Y.horizon + 210),
+    swell(root, Y.horizon + 138, 11, 870, 146, { fill: '#145E6C', opacity: 0.22 }, Y.shore + 8),
+  ]
 
   const gulls = []
   const gullStrip = makeStrip(root, 2100, (g) => {
@@ -386,7 +336,7 @@ export function createScenery(svg, defs) {
       { x: 1880, y: 210, s: 0.55, flap: 2.8, phase: 3 },
     ]
     for (const spec of specs) {
-      const group = el('g', { transform: `translate(${spec.x},${spec.y})` }, g)
+      const group = el('g', { transform: `translate(${spec.x},${spec.y + 280})` }, g)
       el('ellipse', { rx: 2.2 * spec.s, ry: 1.1 * spec.s, fill: '#F7F5F1' }, group)
       const left = el('line', {
         x1: 0, y1: 0, x2: -12 * spec.s, y2: -4,
@@ -404,15 +354,12 @@ export function createScenery(svg, defs) {
     }
   })
 
-  const boats = []
-  const buoys = []
+  let boat, marker
   const seaLife = makeStrip(root, 2400, (g) => {
-    const boat = el('g', {}, g)
+    boat = el('g', {}, g)
     sailboat(boat)
-    boats.push(boat)
-    const buoyG = el('g', {}, g)
-    buoy(buoyG)
-    buoys.push(buoyG)
+    marker = el('g', {}, g)
+    buoy(marker)
   })
 
   const sparkles = []
@@ -433,6 +380,7 @@ export function createScenery(svg, defs) {
   const caps = []
   for (let i = 0; i < 9; i++) {
     const node = el('path', {
+      d: 'M 0 0 q 9 -3.4 18 0.4',
       fill: 'none',
       stroke: '#F4FBFA',
       'stroke-width': 1.6,
@@ -440,67 +388,6 @@ export function createScenery(svg, defs) {
     }, root)
     caps.push({ node, x0: (i * 180 + 30) % WORLD.w, phase: i * 1.3 })
   }
-
-  const beach = makeStrip(root, 1500, (g) => {
-    const rand = mulberry32(7)
-    for (let i = 0; i < 14; i++) {
-      const x = rand() * 1500
-      const y = Y.shore + 18 + rand() * 48
-      el('ellipse', {
-        cx: x.toFixed(1),
-        cy: y.toFixed(1),
-        rx: 1.4 + rand() * 2.4,
-        ry: 1 + rand(),
-        fill: rand() > 0.5 ? '#F7F1E4' : '#C4A878',
-        opacity: 0.85,
-      }, g)
-    }
-    el('path', {
-      d: `M 240 ${Y.shore + 36} q 30 -4 70 2 q 20 2 28 6`,
-      stroke: '#6E8A62',
-      'stroke-width': 2,
-      fill: 'none',
-      'stroke-linecap': 'round',
-      opacity: 0.7,
-    }, g)
-    el('path', {
-      d: `M 860 ${Y.shore + 28} q 40 6 90 -2`,
-      stroke: '#8A7048',
-      'stroke-width': 3.5,
-      fill: 'none',
-      'stroke-linecap': 'round',
-      opacity: 0.55,
-    }, g)
-    for (let x = 36; x < 1500; x += 72) {
-      el('line', {
-        x1: x,
-        y1: Y.shore - 6,
-        x2: x,
-        y2: Y.shore + 22,
-        stroke: '#8D7760',
-        'stroke-width': 2.4,
-        'stroke-linecap': 'round',
-      }, g)
-    }
-    el('line', {
-      x1: 0,
-      y1: Y.shore + 1,
-      x2: 1500,
-      y2: Y.shore + 1,
-      stroke: '#E7D7B4',
-      'stroke-width': 1.4,
-      opacity: 0.7,
-    }, g)
-    el('line', {
-      x1: 0,
-      y1: Y.shore + 8,
-      x2: 1500,
-      y2: Y.shore + 8,
-      stroke: '#C4A882',
-      'stroke-width': 1,
-      opacity: 0.65,
-    }, g)
-  })
 
   el('rect', {
     x: 0, y: Y.shore - 8, width: WORLD.w, height: Y.roadTop - Y.shore + 28,
@@ -523,20 +410,10 @@ export function createScenery(svg, defs) {
     opacity: 0.45,
   }, root)
 
-  const foam = el('path', {
-    fill: 'none',
-    stroke: '#F7FBFA',
-    'stroke-width': 3.4,
-    'stroke-linecap': 'round',
-    opacity: 0.72,
-  }, root)
-  const foam2 = el('path', {
-    fill: 'none',
-    stroke: '#FFFFFF',
-    'stroke-width': 1.3,
-    'stroke-linecap': 'round',
-    opacity: 0.8,
-  }, root)
+  waves.push(
+    swell(root, Y.shore + 2, 4.2, 350, 67, { fill: 'none', stroke: '#F7FBFA', 'stroke-width': 3.4, opacity: 0.72 }),
+    swell(root, Y.shore - 1, 3.2, 310, 53, { fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1.3, opacity: 0.8 }),
+  )
 
   el('rect', {
     x: 0, y: Y.roadTop, width: WORLD.w, height: Y.roadBottom - Y.roadTop,
@@ -575,7 +452,7 @@ export function createScenery(svg, defs) {
       width: 52,
       height: 6,
       rx: 2,
-      fill: '#F3E6C4',
+      fill: '#F3E6C4', opacity: 0.72,
     }, g)
   })
 
@@ -600,43 +477,28 @@ export function createScenery(svg, defs) {
     }, g)
   })
 
+  const meadow = makeStrip(root, 1100, g => {
+    el('path', {
+      d: 'M-1 1185 Q130 1202 275 1187 T550 1189 T825 1184 Q968 1168 1101 1185 V1310 H0Z',
+      fill: '#adb77e',
+    }, g)
+    el('path', {
+      d: 'M-1 1208 Q110 1183 230 1203 T502 1200 T786 1212 Q966 1238 1101 1208 V1310 H0Z',
+      fill: '#849c70',
+    }, g)
+  })
+
   const fringe = makeStrip(root, 1100, (g) => {
     grassField(g, 1100, Y.plants + 52, 3, {
       step: 18, h0: 28, h1: 42, lean: 18, swell: 8, jitter: 10, width: 1.35,
     })
+    el('path', {
+      d: 'M-1 1218 Q180 1243 380 1224 T740 1220 Q920 1193 1101 1218 V1310 H0Z',
+      fill: '#547d62',
+    }, g)
     const rand = mulberry32(11)
-    for (let i = 0; i < 5; i++) {
-      flower(g, 40 + rand() * 1040, Y.plants + 46 + rand() * 16, rand() > 0.5 ? '#F7F4EC' : '#F0D56A')
-    }
-  })
-
-  const midGrass = makeStrip(root, 1300, (g) => {
-    grassField(g, 1300, 1410, 5, {
-      step: 20, h0: 50, h1: 90, lean: 26, swell: 14, jitter: 30, width: 1.6,
-    })
-    bush(g, 180, 1390, 1)
-    bush(g, 720, 1425, 1.25)
-    bush(g, 1100, 1380, 0.85)
-    const rand = mulberry32(13)
-    for (let i = 0; i < 7; i++) {
-      flower(g, rand() * 1300, 1388 + rand() * 40, rand() > 0.45 ? '#F4F0E6' : '#F2D56E')
-    }
-  })
-
-  const nearGrass = makeStrip(root, 1500, (g) => {
-    grassField(g, 1500, 1688, 9, {
-      step: 22, h0: 90, h1: 150, lean: 36, swell: 20, jitter: 40, width: 1.9,
-    })
-    rock(g, 120, 1640, 1.1)
-    rock(g, 860, 1704, 0.8)
-    rock(g, 1280, 1622, 1.3)
-    icePlant(g, 300, 1600)
-    icePlant(g, 640, 1666)
-    icePlant(g, 1040, 1588)
-    icePlant(g, 1360, 1690)
-    const rand = mulberry32(17)
-    for (let i = 0; i < 8; i++) {
-      flower(g, rand() * 1500, 1560 + rand() * 80, rand() > 0.5 ? '#FFF8EE' : '#F0D56A')
+    for (let i = 0; i < 9; i++) {
+      flower(g, 40 + rand() * 1040, Y.plants + 28 + rand() * 36, rand() > 0.5 ? '#FFF7E2' : '#F7AC56')
     }
   })
 
@@ -648,12 +510,11 @@ export function createScenery(svg, defs) {
     { strip: nearClouds, speed: 18 },
     { strip: gullStrip, speed: 30 },
     { strip: seaLife, speed: 48 },
-    { strip: beach, speed: 78 },
+    ...waves,
     { strip: dashes, speed: ROAD_SPEED },
     { strip: stains, speed: ROAD_SPEED },
+    { strip: meadow, speed: 227 },
     { strip: fringe, speed: 248 },
-    { strip: midGrass, speed: 286 },
-    { strip: nearGrass, speed: 324 },
   ]
 
   return {
@@ -663,33 +524,18 @@ export function createScenery(svg, defs) {
         strip.g.setAttribute('transform', `translate(${offset.toFixed(2)},0)`)
       }
 
-      bands[0].setAttribute('d', wavePath(Y.horizon + 26, 5.5, 0.011, t * 0.85, 0.35, Y.horizon + 130))
-      bands[1].setAttribute('d', wavePath(Y.horizon + 58, 4.2, 0.016, t * 1.35, 0.4, Y.horizon + 110))
-      bands[2].setAttribute('d', wavePath(Y.horizon + 92, 8.5, 0.0085, -t * 0.65, 0.3, Y.horizon + 210))
-      bands[3].setAttribute('d', wavePath(Y.horizon + 138, 11, 0.0072, t * 1.05, 0.28, Y.shore + 8))
-
-      const foamD = foamPath(Y.shore + 2, 4.2, t * 1.2)
-      foam.setAttribute('d', foamD)
-      foam2.setAttribute('d', foamPath(Y.shore - 1, 3.2, t * 1.2 + 0.4))
-
       reflection.setAttribute('ry', (46 + Math.sin(t * 1.6) * 6).toFixed(2))
       reflection.setAttribute('opacity', (0.28 + Math.sin(t * 2.2) * 0.06).toFixed(3))
 
       const boatY = Y.horizon + 92 + Math.sin(t * 1.25 + 0.4) * 2.6
-      for (const boat of boats) {
-        boat.setAttribute('transform', `translate(1280,${boatY.toFixed(2)})`)
-      }
+      boat.setAttribute('transform', `translate(1280,${boatY.toFixed(2)})`)
       const buoyY = Y.horizon + 148 + Math.sin(t * 1.8 + 1.2) * 1.8
-      for (const buoyG of buoys) {
-        buoyG.setAttribute('transform', `translate(460,${buoyY.toFixed(2)})`)
-      }
+      marker.setAttribute('transform', `translate(460,${buoyY.toFixed(2)})`)
 
       for (const g of gulls) {
         const flap = Math.sin(t * g.flap + g.phase)
         const lift = 3.2 + flap * 5.2
-        g.left.setAttribute('x2', (-12 * g.s).toFixed(2))
         g.left.setAttribute('y2', (-lift * g.s).toFixed(2))
-        g.right.setAttribute('x2', (13 * g.s).toFixed(2))
         g.right.setAttribute('y2', ((-lift + 0.8) * g.s).toFixed(2))
       }
 
@@ -705,12 +551,7 @@ export function createScenery(svg, defs) {
         const x = wrap(c.x0 - t * 64, WORLD.w)
         const y = Y.horizon + 118 + Math.sin(t * 1.4 + c.phase) * 7
         const o = 0.15 + 0.45 * Math.max(0, Math.sin(t * 1.1 + c.phase))
-        let d = `M ${x.toFixed(1)} ${y.toFixed(1)} q 9 -3.4 18 0.4`
-        if (x > WORLD.w - 22) {
-          const x2 = x - WORLD.w
-          d += ` M ${x2.toFixed(1)} ${y.toFixed(1)} q 9 -3.4 18 0.4`
-        }
-        c.node.setAttribute('d', d)
+        c.node.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`)
         c.node.setAttribute('opacity', o.toFixed(3))
       }
     },

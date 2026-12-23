@@ -4,60 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RainGallery · 雨宙代码画廊</title>
-  <meta name="description" content="兴雨的代码画廊 · Creative coding by RainXen">
+  <meta name="description" content="海风骑行 · Seaside Ride — RainGallery">
   <meta property="og:image" content="https://yxzrainy.github.io/RainGallery/seaside-ride/cover.png">
-  <link rel="icon" href="data:,">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      width: min(90%, 1180px); margin: auto; background: #f8f7f1; color: #153940;
-      font: 16px/1.65 system-ui, sans-serif;
-    }
-    header, nav, .play { display: flex; align-items: center; justify-content: space-between; }
-    header { padding: 1.35rem 0; border-bottom: 1px solid #15394038; }
-    header strong { font: bold 1.65rem Georgia, serif; letter-spacing: -.045em; }
-    nav { gap: 1.5rem; font-size: .9rem; }
-    a { color: inherit; text-underline-offset: .25rem; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    main {
-      display: grid; grid-template-columns: 1.9fr 1fr; gap: 6%; align-items: center;
-      min-height: calc(100svh - 88px); padding: 3rem 0;
-    }
-    img { display: block; width: 100%; height: auto; }
-    small { color: #216663; font: 500 .8rem monospace; letter-spacing: .06em; }
-    h1 { margin: .5em 0; font: 650 clamp(2.3rem, 4.6vw, 4rem)/1.2 system-ui, sans-serif; }
-    h1 span { display: block; margin-top: .3em; font: italic .65em Georgia, serif; }
-    p { max-width: 22em; color: #455e62; }
-    .play {
-      display: inline-flex; gap: 1.25rem; padding: .75rem 1.5rem; margin-top: 1rem;
-      background: #145b5c; border-radius: 2rem; color: #fff;
-    }
-    .play:hover { background: #103e42; text-decoration: none; }
-    @media (max-width: 770px) {
-      main { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.5rem 0 3rem; min-height: auto; }
-      h1 span { display: inline-block; margin-left: .45em; }
-      nav { gap: .85rem; }
-    }
-  </style>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./player.css">
+  <script type="module" src="./seaside-ride/main.js"></script>
 </head>
 <body>
-  <header>
-    <strong>RainGallery</strong>
-    <nav>
-      <a href="https://rainverse.pages.dev/code?work=seaside">雨宙</a>
-      <a href="https://github.com/YxzRainy/RainGallery">GitHub ↗</a>
-    </nav>
-  </header>
   <main>
-    <a href="./seaside-ride/" aria-label="播放海风骑行 · Play Seaside Ride">
-      <img src="./seaside-ride/cover.png" width="1200" height="900" alt="一只鹈鹕骑着自行车穿过海边公路">
-    </a>
-    <section>
-      <small>01 &nbsp; / &nbsp; SVG · JavaScript</small>
-      <h1>海风骑行<span lang="en">Seaside Ride</span></h1>
-      <p>一只鹈鹕沿着海岸骑车。脚蹼跟着踏板转，长嘴和喉囊慢半拍才跟上。</p>
-      <a class="play" href="./seaside-ride/">播放动画 <span aria-hidden="true">▶</span></a>
-    </section>
+    <div class="stage">
+      <img src="./seaside-ride/cover.png" alt="海风骑行 · Seaside Ride" width="1200" height="900">
+    </div>
   </main>
 </body>
 </html>

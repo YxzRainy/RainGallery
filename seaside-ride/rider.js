@@ -260,8 +260,9 @@ export function createRider(svg, defs) {
   el('stop', { offset: '68%', 'stop-color': '#F3EBE2' }, neckGrad)
   el('stop', { offset: '100%', 'stop-color': '#F7F3EC' }, neckGrad)
 
-  el('filter', { id: 'softShadow', x: '-60%', y: '-80%', width: '220%', height: '260%' }, defs)
-  el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: '3.2' }, svg.querySelector('#softShadow'))
+  const shade = el('radialGradient', { id: 'contactShade' }, defs)
+  el('stop', { offset: '0%', 'stop-color': '#142026' }, shade)
+  el('stop', { offset: '100%', 'stop-color': '#142026', 'stop-opacity': 0 }, shade)
 
   const root = el('g', {
     transform: `translate(${ANCHOR_X},${Y.ground}) scale(${SCALE}) translate(0,${-CONTACT_LOCAL})`,
@@ -272,9 +273,7 @@ export function createRider(svg, defs) {
     cy: CONTACT_LOCAL + 2,
     rx: 128,
     ry: 11,
-    fill: '#142026',
-    opacity: 0.18,
-    filter: 'url(#softShadow)',
+    fill: 'url(#contactShade)',
   }, root)
 
   const rearSpin = buildWheel(root, GEO.rear)
@@ -400,6 +399,11 @@ export function createRider(svg, defs) {
     'stroke-linecap': 'round',
   }, root)
 
+  const scarf = el('g', {}, root)
+  const ribbon = el('path', { fill: '#cc5438' }, scarf)
+  el('path', { d: 'M-12 -4 Q-2 1 10 -3 L9 5 Q0 10 -12 4Z', fill: '#e66e41' }, scarf)
+  el('circle', { cx: -10, r: 5, fill: '#f58c54' }, scarf)
+
   const head = el('g', {}, root)
   el('path', { d: SKULL, fill: '#B7C6CE', transform: 'translate(-1.6,1.8)', opacity: 0.55 }, head)
   el('path', { d: SKULL, fill: 'url(#headGrad)' }, head)
@@ -468,7 +472,7 @@ export function createRider(svg, defs) {
   const fringes = [0, 1, 2, 3].map(() => el('path', { fill: '#4A382F' }, root))
   const feathers = el('g', {}, root)
   for (const node of [
-    upperArm, foreArm, upperHi, ...fringes, neck, head, feathers,
+    upperArm, foreArm, upperHi, ...fringes, neck, scarf, head, feathers,
     nearThigh, nearShin, nearThighHi, nearKnee, nearCrank.g, nearFoot,
   ]) {
     root.appendChild(node)
@@ -507,7 +511,7 @@ export function createRider(svg, defs) {
 
   return {
     update(t, dt, draw = true) {
-      const phase = -(CRANK_RATE * t + PHASE0)
+      const phase = CRANK_RATE * t + PHASE0
       const { lift, bobY, bodyRot } = pose(phase, t)
       const neckRoot = bodyPoint(GEO.neckRoot, bobY, bodyRot)
       const headBase = bodyPoint(GEO.head, bobY, bodyRot)
@@ -571,13 +575,19 @@ export function createRider(svg, defs) {
       const p2 = { x: p2x, y: p2y }
       const p3 = neckEnd
       neck.setAttribute('d', neckCurve(p0, p1, p2, p3))
+      // Midpoint of the cubic neck, with the loose end trailing in the wind.
+      const scarfX = (p0.x + 3 * p1.x + 3 * p2.x + p3.x) / 8
+      const scarfY = (p0.y + 3 * p1.y + 3 * p2.y + p3.y) / 8
+      const flutter = Math.sin(t * 8) * 6
+      scarf.setAttribute('transform', `translate(${scarfX},${scarfY})`)
+      ribbon.setAttribute('d', `M-8 -3 Q-26 ${flutter - 8} -46 -5 T-88 ${-12 - flutter} l9 8 -11 6 Q-63 ${9 - flutter} -45 4 T-8 3Z`)
       neckGrad.setAttribute('x1', p0.x.toFixed(2))
       neckGrad.setAttribute('y1', p0.y.toFixed(2))
       neckGrad.setAttribute('x2', p3.x.toFixed(2))
       neckGrad.setAttribute('y2', p3.y.toFixed(2))
 
       const crankDeg = (phase * 180) / Math.PI
-      const wheelDeg = ((-(ROAD_SPEED * t) / (WHEEL_R * SCALE)) * 180) / Math.PI
+      const wheelDeg = ((ROAD_SPEED * t / (WHEEL_R * SCALE)) * 180) / Math.PI
       rearSpin.setAttribute('transform', `rotate(${wheelDeg.toFixed(2)})`)
       frontSpin.setAttribute('transform', `rotate(${wheelDeg.toFixed(2)})`)
 
