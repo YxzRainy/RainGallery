@@ -1,0 +1,20 @@
+[
+  {
+    "id": "seaside",
+    "zh": {
+      "title": "海风骑行",
+      "description": "一只鹈鹕沿着海岸骑车。脚蹼跟着踏板转，长嘴和喉囊慢半拍才跟上。"
+    },
+    "en": {
+      "title": "Seaside Ride",
+      "description": "A pelican cycles along the coast. Its feet follow the pedals, with the bill and pouch swaying a beat behind."
+    },
+    "tags": [
+      "SVG",
+      "JavaScript"
+    ],
+    "cover": "seaside-ride/cover.png",
+    "demoUrl": "seaside-ride/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/seaside-ride"
+  }
+]
