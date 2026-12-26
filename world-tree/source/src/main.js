@@ -161,15 +161,25 @@ function init() {
   let targetNight = 0, night = 0, time = 0, frame = 0, previous = null, active = true;
   let previewTime = null, sunTravel = 0;
   const playButton = byId('preview-toggle');
-  const dayButton = byId('day-mode');
-  const nightButton = byId('night-mode');
+  const modeButton = byId('mode-toggle');
   const orbitButton = byId('orbit-toggle');
-  const textButton = byId('text-toggle');
+  const homeButton = byId('brand-home');
   const immersiveEnter = byId('immersive-enter');
   const immersiveExit = byId('immersive-exit');
   const announcement = byId('announcement');
   const sound = createSoundscape(camera, island.waterSources, byId('sound-toggle'), announcement);
   const controlPanels = document.querySelectorAll('.masthead, .toolbar');
+  let viewMoved = false;
+  function setAction(button, label, key, name = '') {
+    button.setAttribute('aria-label', name + label);
+    button.setAttribute('aria-keyshortcuts', key);
+    button.title = `${label} (${key})`;
+  }
+  function updateHomeButton() {
+    const label = viewMoved ? '恢复初始视角' : textHidden ? '显示标题' : '隐藏标题';
+    homeButton.classList.toggle('show-reset', viewMoved);
+    setAction(homeButton, label, viewMoved ? 'R' : 'H', '天空中的世界树，');
+  }
   function syncInterfaceVisibility() {
     for (const panel of controlPanels) panel.inert = immersive || previewTime !== null;
     immersiveExit.hidden = !immersive;
@@ -177,14 +187,11 @@ function init() {
   function setTextHidden(value, announce = true) {
     textHidden = Boolean(value);
     document.body.classList.toggle('scene-only', textHidden);
-    textButton.setAttribute('aria-pressed', String(textHidden));
-    textButton.title = textHidden ? '显示文字' : '隐藏文字';
-    textButton.setAttribute('aria-label', textButton.title);
+    updateHomeButton();
     try { localStorage.setItem('aether-text-hidden', textHidden ? '1' : '0'); } catch { /* Keep working without persistent storage. */ }
     if (announce) announcement.textContent = textHidden ? '已隐藏文字。' : '已显示文字。';
   }
   setTextHidden(textHidden, false);
-  textButton.addEventListener('click', () => setTextHidden(!textHidden));
   function setImmersive(value) {
     const next = Boolean(value);
     if (next === immersive) return;
@@ -198,22 +205,23 @@ function init() {
         if (!immersive) immersiveEnter.focus({ preventScroll: true });
       });
     }
-    announcement.textContent = immersive ? '沉浸体验已开启。按 Esc 或点击右上角图标退出。' : '已退出沉浸体验。';
+    announcement.textContent = immersive ? '沉浸体验已开启。按 Esc 或点击右下角图标退出。' : '已退出沉浸体验。';
   }
   immersiveEnter.addEventListener('click', () => setImmersive(true));
   immersiveExit.addEventListener('click', () => setImmersive(false));
   function setMode(value) {
     targetNight = value;
     document.body.classList.toggle('night', value === 1);
-    dayButton.setAttribute('aria-pressed',String(value===0));nightButton.setAttribute('aria-pressed',String(value===1));
+    setAction(modeButton, value ? '切换到白天' : '切换到黑夜', value ? 'D' : 'N');
     announcement.textContent = value ? '已切换黑夜。' : '已切换白天。';
     document.querySelector('meta[name="theme-color"]').content=value?'#101f31':'#d7e8e3';
   }
-  dayButton.addEventListener('click',()=>setMode(0));nightButton.addEventListener('click',()=>setMode(1));
+  modeButton.addEventListener('click', () => setMode(1 - targetNight));
   function setOrbit(value) {
     if (controls.autoRotate === value) return;
     controls.autoRotate = value;
     orbitButton.setAttribute('aria-pressed', String(value));
+    orbitButton.title = value ? '暂停自动环游' : '自动环游';
     announcement.textContent = value ? '已开启自动环游。' : '已暂停自动环游。';
   }
   orbitButton.addEventListener('click',()=>setOrbit(!controls.autoRotate));
@@ -245,8 +253,19 @@ function init() {
     syncInterfaceVisibility();
   }
   playButton.addEventListener('click',playPreview);
-  byId('reset-view').addEventListener('click',views.reset);
-  byId('brand-home').addEventListener('click',e=>{e.preventDefault();views.reset();});
+  homeButton.addEventListener('click', () => {
+    if (viewMoved) views.reset();
+    else setTextHidden(!textHidden);
+  });
+  // Reveal the reset action in the title once the view leaves the island overview.
+  controls.addEventListener('change', () => {
+    const moved = Math.abs(controls.getDistance() - framingDistance) > .1
+      || Math.abs(controls.getPolarAngle() - home.phi) > .01
+      || Math.abs(controls.getAzimuthalAngle() - home.theta) > .01;
+    if (viewMoved === moved) return;
+    viewMoved = moved;
+    updateHomeButton();
+  });
   controls.addEventListener('start',()=>{endPreview();views.stop();setOrbit(false);});
   // Keyboard controls complement pointer/touch OrbitControls.
   canvas.addEventListener('keydown',e=>{
