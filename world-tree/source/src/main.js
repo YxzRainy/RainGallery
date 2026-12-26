@@ -27,12 +27,15 @@ function showError(message) {
   if (message) byId('error-detail').textContent = message;
 }
 
-try { init(); } catch (err) {
+init().catch(err => {
   console.error(err);
   showError('请使用支持 WebGL 2 的现代浏览器，并开启硬件加速。' + (err.message ? `（${err.message}）` : ''));
-}
+});
 
-function init() {
+// Let the browser paint the surrounding gallery and handle input between builds.
+function yieldToBrowser() { return globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0)); }
+
+async function init() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
   renderer.setSize(innerWidth, innerHeight);
@@ -98,8 +101,11 @@ function init() {
   treeHeart.position.set(0, 9, -1);
 
   const atmosphere = createAtmosphere();
+  await yieldToBrowser();
   const island = createIsland();
+  await yieldToBrowser();
   const tree = createWorldTree();
+  await yieldToBrowser();
   const water = createWaterfalls(island.waterSources);
   const details = createDetails(island.surfaceHeight);
   const life = createLife();
@@ -158,7 +164,17 @@ function init() {
   output.needsSwap = false;
   composer.addPass(output);
 
-  let targetNight = 0, night = 0, time = 0, frame = 0, previous = null, active = true;
+  // Compile together against the same linear target used by RenderPass.
+  // Linking at each first draw would serialize the WebGL driver round trips.
+  renderer.setRenderTarget(composer.readBuffer);
+  let programsReady;
+  try {
+    programsReady = renderer.compileAsync(scene, camera);
+  } finally {
+    renderer.setRenderTarget(null);
+  }
+
+  let targetNight = 0, night = 0, time = 0, frame = 0, previous = null, active = !document.hidden;
   let previewTime = null, sunTravel = 0;
   const playButton = byId('preview-toggle');
   const modeButton = byId('mode-toggle');
@@ -341,7 +357,8 @@ function init() {
     atmosphere.clouds.resize(innerWidth, innerHeight, cloudQuality);
     composeCamera();
   }
-  atmosphere.clouds.resize(innerWidth, innerHeight, cloudQuality);
+  // The window may have changed dimensions while creating the geometry.
+  resize();
   window.addEventListener('resize',resize);
   document.addEventListener('visibilitychange',()=>{active=!document.hidden;previous=null;});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);showError('图形上下文暂时中断，请点击重新载入。');});
@@ -351,6 +368,8 @@ function init() {
   renderer.shadowMap.autoUpdate = false;
   let lastShadow = -Infinity;
   let slowFrames=0;
+  await programsReady;
+  if (renderer.getContext().isContextLost()) return;
   renderer.setAnimationLoop(now=>{
     if(!active)return;
     // Start on the animation clock. An initial RAF timestamp can precede scene setup.
@@ -395,7 +414,7 @@ function init() {
     composer.render();
     frame++;
     if(previewTime===PREVIEW_SECONDS)endPreview();
-    if(frame===3){
+    if(frame===1){
       loading.classList.add('hidden');
       if(new URLSearchParams(location.search).has('preview'))playPreview();
     }

@@ -174,8 +174,8 @@ button:active svg { transform: scale(.91); }
   background: #e1eadd;
   color: #365a4b;
 }
-#loading { z-index: 20; transition: opacity .7s, visibility .7s; }
-#loading.hidden { opacity: 0; visibility: hidden; }
+#loading { z-index: 20; transition: opacity .12s, visibility .12s; }
+#loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .loading-symbol { margin-bottom: 12px; color: #8b7848; font-size: 38px; }
 #loading p { margin: 0; font-size: 14px; letter-spacing: .2em; }
 #error { z-index: 22; }

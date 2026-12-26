@@ -63,7 +63,8 @@
       // Chromium 149 can subtract the cross-origin frame offset twice when
       // synthesizing a click. Use the original touch coordinates for UI taps.
       const parentOrigin = location.ancestorOrigins?.[0];
-      if (parentOrigin && parentOrigin !== location.origin) {
+      // A sandbox can give a local preview an opaque origin despite the same URL host.
+      if (parentOrigin && parentOrigin !== self.origin) {
         const scene = document.getElementById('experience');
         let pressed;
         scene.addEventListener('touchstart', event => {

@@ -21,56 +21,74 @@ function createCloudNoise() {
   const mix = THREE.MathUtils.lerp;
   const smooth = t => t * t * (3 - 2 * t);
 
+  const size = 64;
+  const voxels = new Uint8Array(size ** 3 * 4);
+
+  // Interpolate each lattice one axis at a time. A row of X values is
+  // shared by all the Y/Z slices instead of resampling eight corners per voxel.
   function valueNoise(cells) {
-    const values = Float32Array.from({ length: cells ** 3 }, () => random());
-    const value = (x, y, z) => values[(z * cells + y) * cells + x];
-    return (x, y, z) => {
-      x *= cells; y *= cells; z *= cells;
-      const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
-      const a = (i + 1) % cells, b = (j + 1) % cells, c = (k + 1) % cells;
-      const u = smooth(x - i), v = smooth(y - j), w = smooth(z - k);
-      return mix(
-        mix(mix(value(i, j, k), value(a, j, k), u), mix(value(i, b, k), value(a, b, k), u), v),
-        mix(mix(value(i, j, c), value(a, j, c), u), mix(value(i, b, c), value(a, b, c), u), v),
-        w,
-      );
-    };
+    const grid = new Float32Array(cells ** 3);
+    for (let i = 0; i < grid.length; i++) grid[i] = random();
+    const index = new Uint16Array(size);
+    const next = new Uint16Array(size);
+    const weight = new Float64Array(size);
+    for (let i = 0; i < size; i++) {
+      const p = (i + .5) * cells / size;
+      index[i] = Math.floor(p);
+      next[i] = (index[i] + 1) % cells;
+      weight[i] = smooth(p - index[i]);
+    }
+    const rows = new Float64Array(cells * cells * size);
+    for (let row = 0; row < cells * cells; row++) {
+      const start = row * cells;
+      for (let x = 0; x < size; x++) {
+        rows[row * size + x] = mix(grid[start + index[x]], grid[start + next[x]], weight[x]);
+      }
+    }
+    const slices = new Float64Array(cells * size * size);
+    for (let z = 0; z < cells; z++) {
+      for (let y = 0; y < size; y++) {
+        const a = (z * cells + index[y]) * size, b = (z * cells + next[y]) * size;
+        const start = (z * size + y) * size;
+        for (let x = 0; x < size; x++) slices[start + x] = mix(rows[a + x], rows[b + x], weight[y]);
+      }
+    }
+    return (z, i) => mix(slices[index[z] * size * size + i], slices[next[z] * size * size + i], weight[z]);
   }
 
-  const cells = 8;
-  const featurePoints = Float32Array.from({ length: 3 * cells ** 3 }, () => .15 + .7 * random());
-  function cellular(x, y, z) {
-    x *= cells; y *= cells; z *= cells;
-    const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
-    let nearest = 2;
-    for (let nz = k - 1; nz <= k + 1; nz++) {
-      for (let ny = j - 1; ny <= j + 1; ny++) {
-        for (let nx = i - 1; nx <= i + 1; nx++) {
-          const index = 3 * (((nz + cells) % cells * cells + (ny + cells) % cells) * cells + (nx + cells) % cells);
-          const dx = featurePoints[index] + nx - x;
-          const dy = featurePoints[index + 1] + ny - y;
-          const dz = featurePoints[index + 2] + nz - z;
-          nearest = Math.min(nearest, dx * dx + dy * dy + dz * dz);
+  // Visit only voxels within the feature's nonzero radius. Wrap on all
+  // axes, keeping the original seed order and distances at the seams.
+  const cells = 8, stride = size / cells, radius = stride / .89;
+  const nearest = new Float64Array(size ** 3).fill(radius * radius);
+  for (let k = 0; k < cells; k++) {
+    for (let j = 0; j < cells; j++) {
+      for (let i = 0; i < cells; i++) {
+        const x = (i + Math.fround(.15 + .7 * random())) * stride - .5;
+        const y = (j + Math.fround(.15 + .7 * random())) * stride - .5;
+        const z = (k + Math.fround(.15 + .7 * random())) * stride - .5;
+        for (let iz = Math.ceil(z - radius); iz <= z + radius; iz++) {
+          for (let iy = Math.ceil(y - radius); iy <= y + radius; iy++) {
+            const yz = (iz - z) ** 2 + (iy - y) ** 2;
+            if (yz >= radius * radius) continue;
+            const offset = (((iz + size) % size) * size + (iy + size) % size) * size;
+            for (let ix = Math.ceil(x - radius); ix <= x + radius; ix++) {
+              const p = offset + (ix + size) % size;
+              nearest[p] = Math.min(nearest[p], yz + (ix - x) ** 2);
+            }
+          }
         }
       }
     }
-    return Math.max(0, 1 - Math.sqrt(nearest) * .89);
   }
 
   const weather = valueNoise(4), coarse = valueNoise(7), detail = valueNoise(16), grain = valueNoise(28);
-  const size = 64;
-  const voxels = new Uint8Array(size ** 3 * 4);
-  let offset = 0;
-  for (let k = 0; k < size; k++) {
-    for (let j = 0; j < size; j++) {
-      for (let i = 0; i < size; i++) {
-        const x = (i + .5) / size, y = (j + .5) / size, z = (k + .5) / size;
-        const small = detail(x, y, z), fine = grain(x, y, z);
-        voxels[offset++] = Math.round(255 * (.73 * coarse(x, y, z) + .21 * small + .06 * fine));
-        voxels[offset++] = Math.round(255 * cellular(x, y, z));
-        voxels[offset++] = Math.round(255 * (.59 * small + .41 * fine));
-        voxels[offset++] = Math.round(255 * weather(x, y, z));
-      }
+  for (let z = 0; z < size; z++) {
+    for (let i = 0; i < size * size; i++) {
+      const p = z * size * size + i, small = detail(z, i), fine = grain(z, i);
+      voxels[p * 4] = Math.round(255 * (.73 * coarse(z, i) + .21 * small + .06 * fine));
+      voxels[p * 4 + 1] = Math.round(255 * (1 - Math.sqrt(nearest[p]) * .89 / stride));
+      voxels[p * 4 + 2] = Math.round(255 * (.59 * small + .41 * fine));
+      voxels[p * 4 + 3] = Math.round(255 * weather(z, i));
     }
   }
   const texture = new THREE.Data3DTexture(voxels, size, size, size);

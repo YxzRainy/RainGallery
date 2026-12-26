@@ -16,7 +16,15 @@ const [js, css, license] = await Promise.all([
 const gzip = gzipSync(js, {level: 9}).toString('base64');
 const script = `<script type="module">
 try {
-  const bytes=Uint8Array.from(atob("${gzip}"),c=>c.charCodeAt(0));
+  const encoded="${gzip}";
+  let bytes;
+  if (Uint8Array.fromBase64) {
+    bytes=Uint8Array.fromBase64(encoded);
+  } else {
+    const raw=atob(encoded);
+    bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+  }
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const code=await new Response(stream).arrayBuffer();
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
