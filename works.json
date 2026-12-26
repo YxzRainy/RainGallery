@@ -1,20 +1,17 @@
 [
   {
-    "id": "seaside",
+    "id": "world-tree",
     "zh": {
-      "title": "海风骑行",
-      "description": "一只鹈鹕沿着海岸骑车。脚蹼跟着踏板转，长嘴和喉囊慢半拍才跟上。"
+      "title": "天空中的世界树",
+      "description": "在云海上方的浮岛，沿着瀑布靠近树下的小村庄。拖动画面环顾四周，双击居民看近景，或点右上角的播放键，看白天在 20 秒里变成极光下的夜晚。"
     },
     "en": {
-      "title": "Seaside Ride",
-      "description": "A pelican cycles along the coast. Its feet follow the pedals, with the bill and pouch swaying a beat behind."
+      "title": "World Tree in the Sky",
+      "description": "Follow the waterfalls to a village beneath an ancient tree. Drag to look around, double-click a villager for a closer view, or press play in the top right to watch daylight give way to the northern lights in 20 seconds."
     },
-    "tags": [
-      "SVG",
-      "JavaScript"
-    ],
-    "cover": "seaside-ride/cover.png",
-    "demoUrl": "seaside-ride/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/seaside-ride"
+    "tags": ["Three.js", "WebGL 2", "GLSL", "Web Audio"],
+    "cover": "world-tree/cover.webp",
+    "demoUrl": "world-tree/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/world-tree/source"
   }
 ]

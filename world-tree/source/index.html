@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d7e8e3" />
+    <meta name="description" content="在云海之上，探访一棵古老的世界树。" />
+    <title>AETHER · 天空中的世界树</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 44h18v16h12V44h18Z' fill='%232d665b'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="experience" aria-label="天空中的世界树，交互式三维场景">
+      <canvas id="world" tabindex="0" aria-describedby="scene-instructions" aria-label="世界树三维场景"></canvas>
+      <p id="scene-instructions" class="sr-only">拖动或按方向键旋转，使用滚轮、双指或加减键缩放。双击居民看近景，再双击返回。按 P 播放 20 秒昼夜预览，点画面或按 Esc 停止。D 键切换白天，N 键切换黑夜，R 键复位，M 键开关环境音，H 键隐藏或显示文字，Esc 退出沉浸体验。</p>
+      <header class="masthead">
+        <a class="wordmark" href="#" aria-label="世界树，恢复初始视角" id="brand-home">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 5 27h26L18 3ZM18 12v21M10.8 19.5 18 24l7.2-4.5"/></svg>
+          <h1 class="scene-title">天空中的世界树</h1>
+        </a>
+        <div class="control-group mode-switch" role="group" aria-label="场景模式">
+          <button id="day-mode" class="icon-button" type="button" aria-label="白天" aria-pressed="true" aria-keyshortcuts="D" title="白天">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+          </button>
+          <button id="preview-toggle" class="icon-button" type="button" aria-label="播放 20 秒昼夜预览" aria-keyshortcuts="P" title="播放 20 秒昼夜预览 (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 5.6a1.2 1.2 0 0 1 1.82-1.04l11 6.4a1.2 1.2 0 0 1 0 2.08l-11 6.4A1.2 1.2 0 0 1 7 18.4Z"/></svg>
+          </button>
+          <button id="night-mode" class="icon-button" type="button" aria-label="黑夜" aria-pressed="false" aria-keyshortcuts="N" title="黑夜">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10 10.1Z"/></svg>
+          </button>
+        </div>
+      </header>
+      <footer class="toolbar">
+        <button id="immersive-enter" class="control-group immersive-enter" type="button" aria-label="沉浸体验">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+          <span class="immersive-label">沉浸体验</span>
+        </button>
+        <div class="control-group view-controls" role="group" aria-label="声音、视角与显示">
+          <button id="sound-toggle" class="icon-button" type="button" aria-label="开启环境音" aria-pressed="false" aria-keyshortcuts="M">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4.5v15L7 15H3Z"/>
+              <path class="sound-on" d="M15.4 8.5a5 5 0 0 1 0 7m2.8-10a9 9 0 0 1 0 13"/>
+              <path class="sound-off" d="m16 10 4 4m0-4-4 4"/>
+            </svg>
+          </button>
+          <button id="orbit-toggle" class="icon-button" type="button" aria-label="自动环游" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <ellipse cx="12" cy="12" rx="10.4" ry="5.7" transform="rotate(-29 12 12)"/>
+              <path class="orbit-play" d="m10.6 8.9 4.8 3.1-4.8 3.1z"/>
+              <path class="orbit-pause" d="M10.4 9.4v5.2m3.2-5.2v5.2"/>
+            </svg>
+          </button>
+          <button id="reset-view" class="icon-button" type="button" aria-label="恢复初始视角" aria-keyshortcuts="R" title="复位">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7.2M4 4v6h6"/></svg>
+          </button>
+          <button id="text-toggle" class="icon-button" type="button" aria-label="隐藏文字" aria-pressed="false" aria-keyshortcuts="H" title="隐藏文字">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.9"/><path class="eye-slash" d="m4 3 16 18"/></svg>
+          </button>
+        </div>
+      </footer>
+      <button id="immersive-exit" class="control-group icon-button immersive-exit" type="button" aria-label="退出沉浸体验" aria-keyshortcuts="Escape" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg>
+      </button>
+      <div id="loading" role="status"><div class="loading-symbol" aria-hidden="true">✦</div><p>正在载入</p></div>
+      <div id="error" role="alert" hidden><h2>场景暂时无法载入</h2><p id="error-detail">请使用支持 WebGL 2 的浏览器，并开启硬件加速。</p><button type="button" onclick="location.reload()">重新载入</button></div>
+      <span id="announcement" class="sr-only" aria-live="polite"></span>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
