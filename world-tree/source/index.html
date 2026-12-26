@@ -65,5 +65,27 @@
       <span id="announcement" class="sr-only" aria-live="polite"></span>
     </main>
     <script type="module" src="/src/main.js"></script>
+    <script>
+      // Chromium 149 can subtract the cross-origin frame offset twice when
+      // synthesizing a click. Use the original touch coordinates for UI taps.
+      const parentOrigin = location.ancestorOrigins?.[0];
+      if (parentOrigin && parentOrigin !== location.origin) {
+        const scene = document.getElementById('experience');
+        let pressed;
+        scene.addEventListener('touchstart', event => {
+          pressed = event.touches.length === 1 ? event.target.closest('button, a') : null;
+        }, { passive: true });
+        scene.addEventListener('touchcancel', () => { pressed = null; });
+        scene.addEventListener('touchend', event => {
+          const control = pressed;
+          pressed = null;
+          if (!control || event.touches.length || !event.cancelable || event.defaultPrevented) return;
+          const { clientX, clientY } = event.changedTouches[0];
+          if (!control.contains(document.elementFromPoint(clientX, clientY))) return;
+          event.preventDefault();
+          control.click();
+        }, { passive: false });
+      }
+    </script>
   </body>
 </html>
