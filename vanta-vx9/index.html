@@ -13,7 +13,18 @@
       content="VANTA VX-9 全向感知无人机，可交互三维拆解与剖视检视。"
     />
     <title>VANTA · VX-9</title>
-    <script type="module" crossorigin src="./assets/index-72FYURXJ.js"></script>
+  <script>
+    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
+      document.documentElement.dataset.rainverse = 'preview'
+      const bridge = document.createElement('script')
+      bridge.dataset.ui = '.masthead, .rail, #detail-panel, #explode-labels, #reticle, #hint, nav.controls, #immersive-ui'
+      bridge.dataset.readyClass = 'is-hidden'
+      bridge.dataset.loaderId = 'loader'
+      bridge.src = '../gallery-controls.js?v=3'
+      document.head.append(bridge)
+    }
+  </script>
+    <script type="module" crossorigin src="./assets/index-72FYURXJ.js?v=2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CuZ8s8BJ.css">
   <style>
     html[data-rainverse] #app { min-height: 0 }
@@ -23,14 +34,6 @@
       html[data-rainverse="interactive"] nav.controls { bottom: 10px }
     }
   </style>
-  <script>
-    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
-      const bridge = document.createElement('script')
-      bridge.dataset.ui = '.masthead, .rail, #detail-panel, #explode-labels, #reticle, #hint, nav.controls, #immersive-ui'
-      bridge.src = '../gallery-controls.js'
-      document.head.append(bridge)
-    }
-  </script>
 </head>
   <body>
     <div id="app">
