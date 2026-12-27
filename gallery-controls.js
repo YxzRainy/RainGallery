@@ -2,7 +2,7 @@
 // never change. Each work declares only its UI layers, never the canvas.
 (() => {
   if (window === parent || new URLSearchParams(location.search).get('embed') !== 'rainverse') return;
-  const ui = document.currentScript.dataset.ui;
+  const { ui, readyClass } = document.currentScript.dataset;
   if (!ui) return;
   const style = document.createElement('style');
   style.textContent = `
@@ -20,5 +20,25 @@
     if (typeof event.data.visible !== 'boolean') return;
     root.dataset.rainverse = event.data.visible ? 'interactive' : 'preview';
   });
-  parent.postMessage('rainverse:ready', '*');
+  const ready = () => parent.postMessage('rainverse:ready', '*');
+  if (!readyClass) return ready();
+
+  // Keep the gallery thumbnail until the scene dismisses its own loading screen.
+  // Embedded scenes need only one reveal. Standalone transitions are untouched.
+  parent.postMessage('rainverse:loading', '*');
+  function followLoader() {
+    const loader = document.getElementById('loading');
+    if (!loader) return ready();
+    loader.style.transition = 'none';
+    if (loader.classList.contains(readyClass)) return ready();
+    const observer = new MutationObserver(() => {
+      if (!loader.classList.contains(readyClass)) return;
+      observer.disconnect();
+      ready();
+    });
+    observer.observe(loader, { attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', followLoader, { once: true });
+  } else followLoader();
 })();
