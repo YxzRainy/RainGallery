@@ -39,24 +39,6 @@
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gargantua"
   },
   {
-    "id": "gravity-dive",
-    "zh": {
-      "title": "卡冈图雅 · 引力坠旅",
-      "description": "在星空中穿过空间站，向黑洞靠近。可切换到自由观察。"
-    },
-    "en": {
-      "title": "Gargantua · Gravity Dive",
-      "description": "Pass through an orbiting station on a thirty-second approach to a black hole."
-    },
-    "tags": [
-      "WebGL 2"
-    ],
-    "cover": "gravity-dive/cover.webp?v=b26c4ec52",
-    "thumb": "gravity-dive/thumb.webp?v=5c440580a",
-    "demoUrl": "gravity-dive/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gravity-dive"
-  },
-  {
     "id": "hadal-07",
     "zh": {
       "title": "深层工业井",

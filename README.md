@@ -6,7 +6,6 @@
 | :--- | :--- |
 | [<img src="./world-tree/thumb.webp" width="240" alt="极光下的世界树与浮岛上的村庄">](./world-tree/) | **[天空中的世界树](./world-tree/)**<br>World Tree in the Sky<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/world-tree/) · [源码](./world-tree/source/) |
 | [<img src="./gargantua/thumb.webp" width="240" alt="卡冈图雅 · 环形空间站">](./gargantua/) | **[卡冈图雅 · 环形空间站](./gargantua/)**<br>Gargantua · Orbital Station<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/gargantua/) · [源码](./gargantua/) |
-| [<img src="./gravity-dive/thumb.webp" width="240" alt="卡冈图雅 · 引力坠旅">](./gravity-dive/) | **[卡冈图雅 · 引力坠旅](./gravity-dive/)**<br>Gargantua · Gravity Dive<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/gravity-dive/) · [源码](./gravity-dive/) |
 | [<img src="./hadal-07/thumb.webp" width="240" alt="深层工业井">](./hadal-07/) | **[深层工业井](./hadal-07/)**<br>HADAL 07<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/hadal-07/) · [源码](./hadal-07/) |
 | [<img src="./starwhale/thumb.webp" width="240" alt="星海游鲸">](./starwhale/) | **[星海游鲸](./starwhale/)**<br>A Whale Among Stars<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/starwhale/) · [源码](./starwhale/) |
 | [<img src="./vanta-vx9/thumb.webp" width="240" alt="VANTA VX-9 · 无人机拆解">](./vanta-vx9/) | **[VANTA VX-9 · 无人机拆解](./vanta-vx9/)**<br>VANTA VX-9 · Drone<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/vanta-vx9/) · [源码](./vanta-vx9/) |
