@@ -3,11 +3,11 @@
     "id": "world-tree",
     "zh": {
       "title": "天空中的世界树",
-      "description": "在云海上方的浮岛，沿着瀑布靠近树下的小村庄。拖动画面环顾四周，双击居民看近景，或点右上角的播放键，看白天在 20 秒里变成极光下的夜晚。"
+      "description": "看浮岛从白昼走入极光之夜。"
     },
     "en": {
       "title": "World Tree in the Sky",
-      "description": "Follow the waterfalls to a village beneath an ancient tree. Drag to look around, double-click a villager for a closer view, or press play in the top right to watch daylight give way to the northern lights in 20 seconds."
+      "description": "Watch the floating island fade from day into the aurora."
     },
     "tags": [
       "Three.js",
@@ -15,141 +15,332 @@
       "GLSL",
       "Web Audio"
     ],
-    "cover": "world-tree/cover.webp?v=f339eebb4",
-    "demoUrl": "world-tree/",
+    "cover": "world-tree/cover.webp?v=ec16573a9",
+    "demoUrl": "world-tree/?v=ef5aa71732",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/world-tree/source",
-    "thumb": "world-tree/thumb.webp?v=80d5a68c0"
+    "thumb": "world-tree/thumb.webp?v=8da29710e",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "极光之夜"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "云上海岛"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "树下村庄"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "月下灯火"
+      }
+    ]
   },
   {
     "id": "gargantua",
     "zh": {
       "title": "卡冈图雅 · 环形空间站",
-      "description": "沿空间站的断环掠过吸积盘。打开控件，切到自由观察，拖动视角。"
+      "description": "跟随镜头掠过吸积盘，或切换到自由视角。"
     },
     "en": {
       "title": "Gargantua · Orbital Station",
-      "description": "Glide past the broken station and the accretion disk. Show the controls to switch to free orbit."
+      "description": "Fly past the accretion disk or explore in 3D."
     },
     "tags": [
       "WebGL 2"
     ],
-    "cover": "gargantua/cover.webp?v=fc2074033",
-    "thumb": "gargantua/thumb.webp?v=34293e747",
-    "demoUrl": "gargantua/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gargantua"
+    "cover": "gargantua/cover.webp?v=6d88e4366",
+    "thumb": "gargantua/thumb.webp?v=d6cb7208a",
+    "demoUrl": "gargantua/?v=6eff380609",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gargantua",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "环形空间站"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "接近黑洞"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "掠过吸积盘"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "视界边缘"
+      }
+    ]
   },
   {
     "id": "hadal-07",
     "zh": {
       "title": "深层工业井",
-      "description": "沿着管道与栈桥深入竖井。拖动转向，或展开控件切换巡航和手动飞行。"
+      "description": "自动巡航或手动飞行，沿栈桥深入井底。"
     },
     "en": {
       "title": "HADAL 07",
-      "description": "Descend through a shaft of pipes and walkways. Drag to steer or switch between cruise and manual flight."
+      "description": "Cruise along the catwalks or fly down the shaft."
     },
     "tags": [
       "WebGL 2"
     ],
-    "cover": "hadal-07/cover.webp?v=a30ad5e4a",
-    "thumb": "hadal-07/thumb.webp?v=329e51146",
-    "demoUrl": "hadal-07/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/hadal-07"
+    "cover": "hadal-07/cover.webp?v=7ec86ae93",
+    "thumb": "hadal-07/thumb.webp?v=a28d05645",
+    "demoUrl": "hadal-07/?v=002c6f007b",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/hadal-07",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "俯瞰炉心"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "高架栈桥"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "深井下潜"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "仰望塔身"
+      }
+    ]
   },
   {
     "id": "starwhale",
     "zh": {
       "title": "星海游鲸",
-      "description": "跟随一头蓝鲸游过星环和灯火之城。展开控件可切换驾驶视角。"
+      "description": "切换四处景观，或驾驶巨鲸穿过星环。"
     },
     "en": {
       "title": "A Whale Among Stars",
-      "description": "Swim with a blue whale among celestial rings, floating flowers and a city of lights."
+      "description": "Visit four landmarks or steer the whale through the rings."
     },
     "tags": [
       "Three.js",
       "WebGL 2"
     ],
-    "cover": "starwhale/cover.webp?v=55f2511da",
-    "thumb": "starwhale/thumb.webp?v=df598216c",
-    "demoUrl": "starwhale/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/starwhale"
+    "cover": "starwhale/cover.webp?v=d9c54d051",
+    "thumb": "starwhale/thumb.webp?v=d2293d77a",
+    "demoUrl": "starwhale/?v=4f107d6bd2",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/starwhale",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "灯火之城"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "星环圣殿"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "云上花冠"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "倒流瀑布"
+      }
+    ]
   },
   {
     "id": "vanta-vx9",
     "zh": {
       "title": "VANTA VX-9 · 无人机拆解",
-      "description": "拖动观察机身。展开控件，切换整机和分解视图。"
+      "description": "展开机身，点选部件。"
     },
     "en": {
       "title": "VANTA VX-9 · Drone",
-      "description": "Rotate the drone and switch between assembled and exploded views."
+      "description": "Separate the layers and select a component."
     },
     "tags": [
       "Three.js",
       "WebGL 2"
     ],
-    "cover": "vanta-vx9/cover.webp?v=72530f163",
-    "thumb": "vanta-vx9/thumb.webp?v=11379b353",
-    "demoUrl": "vanta-vx9/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/vanta-vx9"
+    "cover": "vanta-vx9/cover.webp?v=57621c979",
+    "thumb": "vanta-vx9/thumb.webp?v=58ac01e11",
+    "demoUrl": "vanta-vx9/?v=55653b3c0d",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/vanta-vx9",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "斜前方"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "机身拆解"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "垂直俯视"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "云台特写"
+      }
+    ]
   },
   {
     "id": "kestrel-k9",
     "zh": {
-      "title": "KESTREL K–9 · 步枪拆解",
-      "description": "旋转模型，展开控件切换展示视图。"
+      "title": "M82A1 · 步枪拆解",
+      "description": "四款模型均可旋转、拆解。"
     },
     "en": {
-      "title": "KESTREL K–9 · Interactive Model",
-      "description": "Rotate the model and show the controls to change the display."
+      "title": "M82A1 · Rifle Study",
+      "description": "Rotate and explore four models in exploded view."
     },
     "tags": [
       "Three.js",
       "WebGL 2"
     ],
-    "cover": "kestrel-k9/cover.webp?v=a234af82e",
-    "thumb": "kestrel-k9/thumb.webp?v=5ba884fc8",
-    "demoUrl": "kestrel-k9/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/kestrel-k9"
+    "cover": "kestrel-k9/cover.webp?v=2d0b84cd2",
+    "thumb": "kestrel-k9/thumb.webp?v=835cec142",
+    "demoUrl": "kestrel-k9/?v=e882b6f669",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/kestrel-k9",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "M82A1 全貌"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "M82A1 拆解"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "M82A1 近景"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "AWM"
+      },
+      {
+        "image": "view-4.webp",
+        "thumbnail": "small-4.webp",
+        "label": "AK–47"
+      },
+      {
+        "image": "view-5.webp",
+        "thumbnail": "small-5.webp",
+        "label": "K–9"
+      }
+    ]
   },
   {
     "id": "aurelis",
     "zh": {
       "title": "AURELIS · 镂空机械腕表",
-      "description": "透过蓝宝石表壳观察机芯运转。展开控件可查看背面和分解视图。"
+      "description": "翻转腕表，近看机芯。"
     },
     "en": {
       "title": "AURELIS · Calibre A–01",
-      "description": "Watch the movement through a sapphire case. Show the controls for the reverse and exploded views."
+      "description": "Turn the watch over to see the movement up close."
     },
     "tags": [
       "Three.js",
       "WebGL 2"
     ],
-    "cover": "aurelis/cover.webp?v=fefc7ad5b",
-    "thumb": "aurelis/thumb.webp?v=982a15318",
-    "demoUrl": "aurelis/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/aurelis"
+    "cover": "aurelis/cover.webp?v=d6c7b8d89",
+    "thumb": "aurelis/thumb.webp?v=215d8d94a",
+    "demoUrl": "aurelis/?v=2bf4c92083",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/aurelis",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "深蓝表盘"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "镂空机芯"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "分层结构"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "表背"
+      }
+    ]
   },
   {
     "id": "halcyon",
     "zh": {
-      "title": "HALCYON · 热带海岛",
-      "description": "在灯塔与棕榈树之间等日落。展开控件，切换天气与时间。"
+      "title": "HALCYON · 守塔人的孤岛",
+      "description": "海风吹过草坡。小屋亮起窗灯，塔灯扫过海面。"
     },
     "en": {
-      "title": "HALCYON · Tropical Island",
-      "description": "Watch the sunset over palms and a lighthouse. Show the controls to change the weather and time."
+      "title": "HALCYON · The Keeper’s Isle",
+      "description": "Follow a worn path from the keeper’s cottage to the lighthouse as night falls on a windswept island."
     },
     "tags": [
       "Three.js",
       "WebGL 2"
     ],
-    "cover": "halcyon/cover.webp?v=1c9df90ad",
-    "thumb": "halcyon/thumb.webp?v=361c4b062",
-    "demoUrl": "halcyon/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/halcyon"
+    "cover": "halcyon/cover.webp?v=19660b231",
+    "thumb": "halcyon/thumb.webp?v=2136c8b3b",
+    "demoUrl": "halcyon/?v=380882dc8d",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/halcyon",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "孤岛落日"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "俯瞰草坡"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "守塔人的小屋"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "风雨中的灯塔"
+      },
+      {
+        "image": "view-4.webp",
+        "thumbnail": "small-4.webp",
+        "label": "月下孤岛"
+      }
+    ]
   },
   {
     "id": "pelican-ride",
@@ -168,7 +359,7 @@
     ],
     "cover": "pelican-ride/cover.webp?v=9cab37cad",
     "thumb": "pelican-ride/thumb.webp?v=24b85feae",
-    "demoUrl": "pelican-ride/",
+    "demoUrl": "pelican-ride/?v=2005f1fd87",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/pelican-ride",
     "stills": [
       {
@@ -210,7 +401,7 @@
     ],
     "cover": "meridian/cover.webp?v=da5b1364a",
     "thumb": "meridian/thumb.webp?v=c77a835cd",
-    "demoUrl": "meridian/",
+    "demoUrl": "meridian/?v=61c8b168ed",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/meridian",
     "stills": [
       {
@@ -252,7 +443,7 @@
     ],
     "cover": "rainline/cover.webp?v=cce9fe875",
     "thumb": "rainline/thumb.webp?v=22bbaa342",
-    "demoUrl": "rainline/",
+    "demoUrl": "rainline/?v=75e392d96d",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/rainline",
     "stills": [
       {
@@ -293,7 +484,7 @@
     ],
     "cover": "megacity/cover.webp?v=6ba454d81",
     "thumb": "megacity/thumb.webp?v=6e886590c",
-    "demoUrl": "megacity/#preview",
+    "demoUrl": "megacity/?v=6458927f3e#preview",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/megacity",
     "stills": [
       {
@@ -334,7 +525,7 @@
     ],
     "cover": "eclipse/cover.webp?v=70782c123",
     "thumb": "eclipse/thumb.webp?v=f4f09db85",
-    "demoUrl": "eclipse/",
+    "demoUrl": "eclipse/?v=8924a03536",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/eclipse",
     "stills": [
       {
@@ -375,7 +566,7 @@
     ],
     "cover": "frost-chi/cover.webp?v=dbe640cec",
     "thumb": "frost-chi/thumb.webp?v=d2dbb1b29",
-    "demoUrl": "frost-chi/",
+    "demoUrl": "frost-chi/?v=1c80f54d29",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/frost-chi",
     "stills": [
       {

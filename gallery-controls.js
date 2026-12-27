@@ -6,6 +6,8 @@
   if (!ui) return;
   const style = document.createElement('style');
   style.textContent = `
+    html[data-rainverse][data-boot]::before,
+    html[data-rainverse][data-boot]::after { display:none !important; }
     html[data-rainverse="preview"] :is(${ui}),
     html[data-rainverse="preview"] :is(${ui}) * {
       visibility: hidden !important;
@@ -21,15 +23,17 @@
     root.dataset.rainverse = event.data.visible ? 'interactive' : 'preview';
   });
   const ready = () => parent.postMessage('rainverse:ready', '*');
-  if (!readyClass) return ready();
-
-  // Keep the gallery thumbnail until the scene dismisses its own loading screen.
-  // Embedded scenes need only one reveal. Standalone transitions are untouched.
+  // Let the parent keep its loader until a real frame is available.
   parent.postMessage('rainverse:loading', '*');
   function followLoader() {
+    if (!readyClass) {
+      if (root.dataset.boot !== 'loading') return ready();
+      root.addEventListener('studio-ready', ready, { once: true });
+      return;
+    }
     const loader = document.getElementById(loaderId);
     if (!loader) return ready();
-    loader.style.transition = 'none';
+    loader.style.setProperty('transition', 'none', 'important');
     const target = readyOn === 'body' ? document.body : loader;
     if (target.classList.contains(readyClass)) return ready();
     const observer = new MutationObserver(() => {

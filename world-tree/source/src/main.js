@@ -22,7 +22,7 @@ const error = byId('error');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function showError(message) {
-  loading.classList.add('hidden');
+  window.studioLoad?.(1);loading.classList.add('hidden');
   error.hidden = false;
   if (message) byId('error-detail').textContent = message;
 }
@@ -67,15 +67,15 @@ async function init() {
   let cleanFraming = textHidden ? 1 : 0;
   function homeDistance() {
     const aspect=innerWidth/innerHeight;
-    const fitWidth=mobile()?35:39;
-    return Math.max(74,fitWidth/(2*Math.tan(THREE.MathUtils.degToRad(21))*aspect*.86));
+    const fitWidth=mobile()?38:42;
+    return Math.max(79,fitWidth/(2*Math.tan(THREE.MathUtils.degToRad(21))*aspect*.86));
   }
   let framingDistance = homeDistance();
   function composeCamera() {
     camera.aspect = innerWidth / innerHeight;
     camera.clearViewOffset();
     // Keep breathing room above the tree when the corner controls are visible.
-    const offsetY = -innerHeight * (mobile() ? .028 : .014) * (1 - cleanFraming);
+    const offsetY = innerHeight * (mobile() ? .005 : .029) * (1 - cleanFraming);
     if (offsetY !== 0) camera.setViewOffset(innerWidth, innerHeight, 0, offsetY, innerWidth, innerHeight);
   }
   camera.position.setFromSpherical(home).setLength(framingDistance).add(controls.target);
@@ -102,10 +102,13 @@ async function init() {
 
   const atmosphere = createAtmosphere();
   await yieldToBrowser();
+  window.studioLoad?.(0.25);
   const island = createIsland();
   await yieldToBrowser();
+  window.studioLoad?.(0.4);
   const tree = createWorldTree();
   await yieldToBrowser();
+  window.studioLoad?.(0.55);
   const water = createWaterfalls(island.waterSources);
   const details = createDetails(island.surfaceHeight);
   const life = createLife();
@@ -169,6 +172,7 @@ async function init() {
   renderer.setRenderTarget(composer.readBuffer);
   let programsReady;
   try {
+  window.studioLoad?.(0.74);
     programsReady = renderer.compileAsync(scene, camera);
   } finally {
     renderer.setRenderTarget(null);
@@ -241,6 +245,10 @@ async function init() {
     announcement.textContent = value ? '已开启自动环游。' : '已暂停自动环游。';
   }
   orbitButton.addEventListener('click',()=>setOrbit(!controls.autoRotate));
+  // The miniature can be reframed without mixing gesture and tour state.
+  if (new URLSearchParams(location.search).has('frames')) {
+    window.treeView={camera,controls,setNight(value){setMode(value);night=value;}};
+  }
   const views = villageViews(camera,controls,canvas,sanctuary,villagers,homeDistance,reducedMotion,()=>setOrbit(false));
   // Playback uses visible wall time, independent of frame rate and the
   // simulation step cap. The current sound and interface preferences survive.
@@ -319,26 +327,26 @@ async function init() {
   });
 
   const {lerp,smoothstep,damp}=THREE.MathUtils;
-  const dayFog=new THREE.Color('#d3e4dc'),nightFog=new THREE.Color('#283f55');
+  const dayFog=new THREE.Color('#d3e4dc'),nightFog=new THREE.Color('#20374b');
   const daySky=new THREE.Color('#d6eeea'),nightSky=new THREE.Color('#8bafdc');
   const dayGround=new THREE.Color('#536144'),nightGround=new THREE.Color('#243f4b');
-  const daySun=new THREE.Color('#ffe2ac'),nightSun=new THREE.Color('#a1c7f5');
+  const daySun=new THREE.Color('#ffe8bc'),nightSun=new THREE.Color('#94bfff');
   const duskSun=new THREE.Color('#ff9a53'),duskSky=new THREE.Color('#ffc19e');
   const duskFog=new THREE.Color('#da9a92'),duskRim=new THREE.Color('#ffab83');
   const rimDay=new THREE.Color('#ffe6bf');
   function updateLighting(dusk) {
     hemisphere.color.copy(daySky).lerp(nightSky,night).lerp(duskSky,dusk*.78);
     hemisphere.groundColor.copy(dayGround).lerp(nightGround,night);
-    hemisphere.intensity=lerp(1.6,.66,night);
+    hemisphere.intensity=lerp(1.45,.57,night);
     sun.color.copy(daySun).lerp(nightSun,night).lerp(duskSun,dusk);
     sun.intensity=lerp(3.93,1.15,night)+.52*dusk;
     rim.color.copy(rimDay).lerp(duskRim,dusk);
     rim.intensity=lerp(1.39,.76,night);
     underside.intensity=lerp(.87,.54,night);
-    treeHeart.intensity=night*22;
+    treeHeart.intensity=night*31;
     scene.fog.color.copy(dayFog).lerp(nightFog,night).lerp(duskFog,dusk);
     renderer.toneMappingExposure=lerp(1.12,1.13,night);
-    bloom.strength=lerp(.134,.38,night);
+    bloom.strength=lerp(.145,.32,night);
     rays.visible=night<.999;
     rayMaterial.uniforms.uNight.value=night;
     rayMaterial.uniforms.uTime.value=time;
@@ -369,6 +377,7 @@ async function init() {
   let lastShadow = -Infinity;
   let slowFrames=0;
   await programsReady;
+  window.studioLoad?.(.9);
   if (renderer.getContext().isContextLost()) return;
   renderer.setAnimationLoop(now=>{
     if(!active)return;
@@ -415,7 +424,7 @@ async function init() {
     frame++;
     if(previewTime===PREVIEW_SECONDS)endPreview();
     if(frame===1){
-      loading.classList.add('hidden');
+      window.studioLoad?.(1);loading.classList.add('hidden');
       if(new URLSearchParams(location.search).has('preview'))playPreview();
     }
     // Bound fill cost on high-density/slow devices; preserve all scene geometry.

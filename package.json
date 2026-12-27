@@ -1,0 +1,10 @@
+{
+  "name": "raingallery-studio",
+  "private": true,
+  "scripts": { "bundle": "node bundle.mjs" },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.186.1",
+    "three-legacy": "npm:three@0.170.0"
+  }
+}

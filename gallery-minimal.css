@@ -1,0 +1,49 @@
+/* Small flat discs, with a full touch target even over a bright scene. */
+:root {
+  --corner-edge: clamp(8px, 1.25vmin, 18px);
+  --corner-right: max(var(--corner-edge), env(safe-area-inset-right));
+  --corner-top: max(var(--corner-edge), env(safe-area-inset-top));
+}
+html button.gallery-corner {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483646;
+  right: var(--corner-right);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 6px solid transparent;
+  border-radius: 50%;
+  background: rgb(10 16 23 / 46%) padding-box;
+  color: rgb(255 255 255 / 88%);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#gallery-sound { top: var(--corner-top) }
+#gallery-toggle { bottom: max(var(--corner-edge), env(safe-area-inset-bottom)) }
+html[data-boot=loading] .gallery-corner { visibility: hidden }
+html button.gallery-corner:focus-visible { outline: 2px solid #a7ebe1; outline-offset: -4px }
+html button.gallery-corner:disabled { opacity: .65; cursor: progress }
+html button.gallery-corner svg {
+  display: block; width: 19px; height: 19px;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+}
+#gallery-sound .waves, #gallery-sound .quiet { transform-origin: 15px 12px }
+#gallery-toggle .iris, #gallery-toggle .lid { transform-origin: 12px 13px }
+#gallery-sound[aria-pressed=false] .waves,
+#gallery-sound[aria-pressed=true] .quiet { opacity: 0; transform: scale(.55) }
+#gallery-toggle[aria-expanded=false] .iris,
+#gallery-toggle[aria-expanded=true] .lid { opacity: 0; transform: scaleY(.08) }
+@media (hover: hover) {
+  html button.gallery-corner:hover { background-color: rgb(10 16 23 / 68%); color: white }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html button.gallery-corner { transition: background-color .18s, color .18s }
+  html button.gallery-corner svg { transition: scale .18s cubic-bezier(.21,.76,.32,1.36) }
+  html button.gallery-corner:active svg { scale: .87; transition-duration: .08s }
+  html button.gallery-corner svg > * { transition: transform .2s ease-out, opacity .14s }
+}

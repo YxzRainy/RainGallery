@@ -20,7 +20,7 @@
   }
   .hud {
     position: fixed; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
-    display: flex; flex-wrap: wrap; max-width: calc(100vw - 32px);
+    display: flex; flex-wrap: wrap; max-width: calc(100vw - var(--corner-right) - 78px);
     color: #e3eae6; background: #081117d9; border: 1px solid #c2ddd92e; border-radius: 10px;
   }
   .hud button {
@@ -34,7 +34,9 @@
   #notice, noscript { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 15px 20px; max-width: min(390px, 88vw); background: #111c24ed; font-size: 13px; line-height: 1.7; }
   [hidden] { display: none !important; }
 </style>
-<script src="../gallery-minimal.js" data-ui=".hud"></script>
+<link rel="stylesheet" href="../gallery-minimal.css">
+<script defer src="../gallery-ambience.js"></script>
+<script src="../gallery-minimal.js?v=3" data-ui=".hud" data-work="megacity"></script>
 </head>
 <body>
 <canvas id="city" tabindex="0" aria-label="实时飞越无限巨城峡谷。R 键播放 30 秒飞越与驾驶座预览，Esc 返回自由飞行。移动鼠标、触屏拖动或使用方向键环顾，空格暂停。运镜结束后点击画面返回自由飞行。"></canvas>
@@ -1984,6 +1986,7 @@ void main() {
         document.dispatchEvent(new Event('gallery:ready'));
       }
       const playing = !paused && (!preview || previewTime < previewDuration);
+      document.body.toggleAttribute('data-flight-paused', !playing);
       if (playing || blend < 1 || Math.abs(view.x - x) + Math.abs(view.y - y) > .0001) schedule();
       else lastStamp = 0;
     } catch (error) { onFailure(error); }

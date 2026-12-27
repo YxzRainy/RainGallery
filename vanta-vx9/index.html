@@ -24,16 +24,64 @@
       document.head.append(bridge)
     }
   </script>
-    <script type="module" crossorigin src="./assets/index-72FYURXJ.js?v=2"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CuZ8s8BJ.css">
+    <script defer src="./assets/index-72FYURXJ.js?v=5"></script>
+    <link rel="stylesheet" href="./assets/index-CuZ8s8BJ.css">
   <style>
-    html[data-rainverse] #app { min-height: 0 }
+    html #app { min-height: 0 }
+    html[data-studio="vanta-vx9"] #loader {
+      background-size: contain !important;
+      transition: opacity .16s, visibility .16s !important;
+    }
+    /* The compositor can keep moving the bar during synchronous WebGL work.
+       Each part of the animation starts from the previous visible width. */
+    html[data-studio="vanta-vx9"][data-boot] { --finish-time: .14s }
+    html[data-studio="vanta-vx9"][data-boot]::before,
+    html[data-studio="vanta-vx9"][data-boot]::after { transition: opacity .1s var(--finish-time) }
+    html[data-studio="vanta-vx9"][data-boot=loading]::after {
+      animation: vx9-build 10s linear both;
+      animation-play-state: var(--vx9-start, paused);
+    }
+    @keyframes vx9-build {
+      from { transform: scaleX(0) }
+      1% { transform: scaleX(.1) }
+      3.6% { transform: scaleX(.55) }
+      8% { transform: scaleX(.65) }
+      20% { transform: scaleX(.7) }
+      to { transform: scaleX(.77) }
+    }
+    html[data-studio="vanta-vx9"][data-boot=loading][data-compiling]::after {
+      animation: vx9-compile 1.6s ease-out both;
+      animation: vx9-compile 16s linear(0, .45 .75%, .6 2%, .72 5%, .83 15%, .92 35%, 1) both;
+    }
+    @keyframes vx9-compile {
+      from { transform: var(--vx9-fill) }
+      to { transform: scaleX(.98) }
+    }
+    html[data-studio="vanta-vx9"][data-boot=ready]::after {
+      animation: vx9-finish var(--finish-time) ease-out both;
+    }
+    html[data-studio="vanta-vx9"][data-boot=ready] .rx-player {
+      transition: visibility 0s var(--finish-time);
+    }
+    @keyframes vx9-finish {
+      from { transform: var(--vx9-fill, scaleX(0)) }
+      to { transform: scaleX(1) }
+    }
     html[data-rainverse="interactive"] nav.controls { right: max(56px,env(safe-area-inset-right)) }
     @media (max-height: 320px) {
       html[data-rainverse="interactive"] .masthead { top: 12px }
       html[data-rainverse="interactive"] nav.controls { bottom: 10px }
     }
   </style>
+  <link rel="stylesheet" href="../studio-player.css?v=5">
+  <script src="../studio-player.js?v=5" data-work="vanta-vx9"></script>
+  <link rel="stylesheet" href="../gallery-minimal.css">
+  <script defer src="../gallery-ambience.js"></script>
+  <script src="../gallery-minimal.js?v=3"></script>
+  <script>
+    // Start at zero on the first paint, even while the deferred bundle downloads.
+    requestAnimationFrame(() => document.documentElement.style.setProperty('--vx9-start', 'running'))
+  </script>
 </head>
   <body>
     <div id="app">
@@ -99,36 +147,36 @@
               <li class="tree__group">
                 <span class="tree__group-label">动力系统</span>
                 <ul class="tree__leaves">
-                  <li><button type="button" class="tree__leaf" data-part="propellers"><i></i>折叠桨叶<b>×4</b></button></li>
-                  <li><button type="button" class="tree__leaf" data-part="motors"><i></i>无刷电机<b>×4</b></button></li>
+                  <li><button type="button" class="tree__leaf" data-part="propellers">折叠桨叶</button></li>
+                  <li><button type="button" class="tree__leaf" data-part="motors">无刷电机</button></li>
                 </ul>
               </li>
               <li class="tree__group">
                 <span class="tree__group-label">能源</span>
                 <ul class="tree__leaves">
-                  <li><button type="button" class="tree__leaf" data-part="battery"><i></i>智能电池组<b>×1</b></button></li>
+                  <li><button type="button" class="tree__leaf" data-part="battery">智能电池组</button></li>
                 </ul>
               </li>
               <li class="tree__group">
                 <span class="tree__group-label">计算与感知</span>
                 <ul class="tree__leaves">
-                  <li><button type="button" class="tree__leaf" data-part="mainboard"><i></i>飞控主板<b>×1</b></button></li>
-                  <li><button type="button" class="tree__leaf" data-part="avoidance"><i></i>全向感知模组<b>×1</b></button></li>
-                  <li><button type="button" class="tree__leaf" data-part="sensors"><i></i>传感器组<b>×9</b></button></li>
+                  <li><button type="button" class="tree__leaf" data-part="mainboard">飞控主板</button></li>
+                  <li><button type="button" class="tree__leaf" data-part="avoidance">全向感知模组</button></li>
+                  <li><button type="button" class="tree__leaf" data-part="sensors">传感器组</button></li>
                 </ul>
               </li>
               <li class="tree__group">
                 <span class="tree__group-label">影像系统</span>
                 <ul class="tree__leaves">
-                  <li><button type="button" class="tree__leaf" data-part="gimbal"><i></i>双摄云台相机<b>×1</b></button></li>
+                  <li><button type="button" class="tree__leaf" data-part="gimbal">双摄云台相机</button></li>
                 </ul>
               </li>
               <li class="tree__group">
                 <span class="tree__group-label">结构件</span>
                 <ul class="tree__leaves">
-                  <li><button type="button" class="tree__leaf" data-part="canopy"><i></i>机身顶盖<b>×1</b></button></li>
-                  <li><button type="button" class="tree__leaf" data-part="frame"><i></i>镁铝骨架<b>×1</b></button></li>
-                  <li><button type="button" class="tree__leaf" data-part="belly"><i></i>底壳与下视感知<b>×1</b></button></li>
+                  <li><button type="button" class="tree__leaf" data-part="canopy">机身顶盖</button></li>
+                  <li><button type="button" class="tree__leaf" data-part="frame">镁铝骨架</button></li>
+                  <li><button type="button" class="tree__leaf" data-part="belly">底壳与下视感知</button></li>
                 </ul>
               </li>
             </ul>
@@ -136,91 +184,15 @@
         </ul>
       </aside>
 
-      <div class="telemetry" aria-hidden="true">
-        <span class="telemetry__row"><i>俯仰</i><b id="telemetry-pitch">+0.0</b>°</span>
-        <span class="telemetry__row"><i>横滚</i><b id="telemetry-roll">+0.0</b>°</span>
-        <span class="telemetry__row"><i>偏航</i><b id="telemetry-yaw">000.0</b>°</span>
-        <span class="telemetry__row telemetry__row--dim"><i>高度</i><b id="telemetry-alt">1.2</b> m</span>
-      </div>
-    </div>
-
-    <div class="rail rail--right" id="hud-right">
-      <aside class="perf-panel" aria-label="性能数据">
-        <header class="panel-head">
-          <h2>性能数据</h2>
-        </header>
-        <div class="perf-bars">
-          <div class="perf-bar" data-level="0.78">
-            <span class="perf-bar__label">续航时间</span>
-            <span class="perf-bar__rail"><i></i></span>
-            <span class="perf-bar__value"><b data-count="46">0</b> min</span>
-          </div>
-          <div class="perf-bar" data-level="0.66">
-            <span class="perf-bar__label">图传距离</span>
-            <span class="perf-bar__rail"><i></i></span>
-            <span class="perf-bar__value"><b data-count="20">0</b> km</span>
-          </div>
-          <div class="perf-bar" data-level="0.55">
-            <span class="perf-bar__label">上升速度</span>
-            <span class="perf-bar__rail"><i></i></span>
-            <span class="perf-bar__value"><b data-count="10">0</b> m/s</span>
-          </div>
-          <div class="perf-bar" data-level="0.62">
-            <span class="perf-bar__label">抗风等级</span>
-            <span class="perf-bar__rail"><i></i></span>
-            <span class="perf-bar__value"><b data-count="12">0</b> m/s</span>
-          </div>
-        </div>
-        <div class="perf-envelope">
-          <span class="perf-envelope__label">飞行包线</span>
-          <svg viewBox="0 0 240 92" role="img" aria-label="速度与海拔飞行包线曲线">
-            <defs>
-              <linearGradient id="envelope-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="rgba(255,154,60,0.34)" />
-                <stop offset="1" stop-color="rgba(255,154,60,0)" />
-              </linearGradient>
-            </defs>
-            <g class="perf-envelope__grid" aria-hidden="true">
-              <line x1="0" y1="23" x2="240" y2="23" />
-              <line x1="0" y1="46" x2="240" y2="46" />
-              <line x1="0" y1="69" x2="240" y2="69" />
-              <line x1="60" y1="0" x2="60" y2="92" />
-              <line x1="120" y1="0" x2="120" y2="92" />
-              <line x1="180" y1="0" x2="180" y2="92" />
-            </g>
-            <path
-              class="perf-envelope__area"
-              d="M6 78 L48 40 L96 16 L150 22 L204 48 L232 70 L232 84 L6 84 Z"
-              fill="url(#envelope-fill)"
-            />
-            <path
-              class="perf-envelope__curve"
-              d="M6 78 L48 40 L96 16 L150 22 L204 48 L232 70"
-            />
-            <circle class="perf-envelope__dot" cx="96" cy="16" r="2.6" />
-          </svg>
-        </div>
-      </aside>
     </div>
 
     <aside class="detail-panel" id="detail-panel" aria-live="polite" aria-hidden="true">
         <button class="detail-panel__close" id="detail-close" type="button" aria-label="关闭部件详情">
           <span></span><span></span>
         </button>
-        <div class="detail-panel__rule"><i id="detail-swatch"></i></div>
         <h2 id="detail-title">折叠桨叶</h2>
-        <div class="detail-stats">
-          <div><span id="detail-stat-0">24 cm</span><small id="detail-stat-label-0">直径</small></div>
-          <div><span id="detail-stat-1">碳纤复合</span><small id="detail-stat-label-1">材质</small></div>
-          <div><span id="detail-stat-2">78 dB</span><small id="detail-stat-label-2">巡航噪声</small></div>
-        </div>
-        <p class="detail-panel__desc" id="detail-desc"></p>
-        <div class="detail-panel__section" id="detail-section" hidden>
-          <span class="detail-panel__section-chip">
-            <i aria-hidden="true"></i>剖视进行中
-          </span>
-          <p>沿扫描平面展开局部剖面，可见内部结构与走线。</p>
-        </div>
+        <p id="detail-desc"></p>
+        <span id="detail-section" hidden>剖面</span>
       </aside>
 
       <div class="explode-labels" id="explode-labels" aria-hidden="true"></div>

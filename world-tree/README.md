@@ -4,12 +4,12 @@
 
 [![极光照亮树冠，树下的木屋亮起了灯，两道瀑布落入云海](https://yxzrainy.github.io/RainGallery/world-tree/cover.webp)](https://yxzrainy.github.io/RainGallery/world-tree/)
 
-云海上漂着一座小岛。树下有人浇花，有人放风筝，一只小狗跟着提灯的旅人走过木屋。拖动画面环顾四周，用滚轮或双指缩放，双击居民看近景。点右上角的播放键看日落，点右下角的扬声器听风声、水声和鸟鸣。
+云海上漂着一座小岛。树下有人浇花，有人放风筝，一只小狗跟着提灯的旅人走过木屋。拖动画面环顾四周，用滚轮或双指缩放，双击居民看近景。点右下角的眼睛展开工具栏，按播放键看日落。点右上角的扬声器听风声、水声和鸟鸣。
 
 Drag to orbit the island, scroll or pinch to zoom, and double-click a villager for a closer look. Press play to watch the sun set over the village. Turn on the speaker to hear the wind, waterfalls and birds.
 
 ## 本地运行与构建
 
-场景由 Three.js 和 WebGL 2 实时绘制，环境音由 Web Audio 合成。下载[离线网页](./index.html) 后可以直接打开，文件内含完整场景和 Three.js 的 MIT 许可。
+场景由 Three.js 和 WebGL 2 实时绘制，环境音由 Web Audio 合成。请保留仓库根目录的共用播放器文件，确保[作品入口](./index.html)能加载声音和工具栏开关。
 
-修改作品时，参考[开发说明](./source/README.md)。在 `source/` 运行 `npm ci` 和 `npm run build`，将生成的 `天空中的世界树.html` 复制为 `../index.html`。画廊首页和雨宙共用这个入口。
+修改场景后，在仓库根目录运行 `npm install` 和 `npm run bundle -- world-tree`。这一命令会更新入口中的场景代码并保留画廊控件。

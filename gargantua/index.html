@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../mark.svg">
 <meta name="theme-color" content="#08090a">
 <meta name="sky-credit" content="NASA/Goddard Space Flight Center Scientific Visualization Studio — Deep Star Maps 2020. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/">
 <title>Gargantua · 卡冈图雅</title>
@@ -32,18 +33,18 @@ h1{font:400 clamp(40px,4.2vw,74px)/1.15 "Baskerville","Times New Roman",serif;le
 .controls{width:216px;pointer-events:auto;padding:14px 17px 8px;border:1px solid #c7b89930;border-radius:5px;background:linear-gradient(120deg,#131317ba,#0a0c10cc);backdrop-filter:blur(12px)}
 label{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size:11px;letter-spacing:.085em;cursor:pointer;color:#d1c9bb}
 output{font:10px/1 var(--mono);color:#cfc3ae;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:22px;margin:0 0 5px;border:0;background:transparent;cursor:pointer;--fill:50%}
-input:last-child{margin-bottom:0}
-input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,#baac95 var(--fill),#484640 var(--fill));border-radius:1px}
-input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:8px;width:8px;background:#eadac1;border-radius:50%;margin-top:-3px}
-input::-moz-range-track{height:2px;background:#484640}
-input::-moz-range-progress{height:2px;background:#baac95}
-input::-moz-range-thumb{height:8px;width:8px;border:0;border-radius:50%;background:#eadac1}
+#parameters input[type=range],#transport input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:22px;margin:0 0 5px;border:0;background:transparent;cursor:pointer;--fill:50%}
+#parameters input:last-child{margin-bottom:0}
+#parameters input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,#baac95 var(--fill),#484640 var(--fill));border-radius:1px}
+#parameters input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:8px;width:8px;background:#eadac1;border-radius:50%;margin-top:-3px}
+#parameters input::-moz-range-track{height:2px;background:#484640}
+#parameters input::-moz-range-progress{height:2px;background:#baac95}
+#parameters input::-moz-range-thumb{height:8px;width:8px;border:0;border-radius:50%;background:#eadac1}
 #notice{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(80vw,420px);text-align:center;font-size:13px;letter-spacing:.08em;line-height:1.8;color:var(--dim)}
 #notice[hidden]{display:none}
-@media(pointer:coarse){.mouse{display:none}.touch{display:flex}button{width:44px;height:44px}input[type=range]{height:28px}}
+@media(pointer:coarse){.mouse{display:none}.touch{display:flex}button{width:44px;height:44px}#parameters input[type=range],#transport input[type=range]{height:28px}}
 @media(max-width:600px){:root{--edge:20px}header{top:max(12px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));gap:14px}.controls{width:150px;padding:12px 12px 6px}h1{font-size:36px;margin:5px 0 8px}.hint{font-size:9px;gap:5px;letter-spacing:0}.native{font-size:9px;gap:7px}.native::before{width:17px}label{font-size:10px}output{font-size:9px}}
-@media(max-height:460px) and (orientation:landscape){header{top:6px}footer{bottom:10px}.controls{width:175px;padding:8px 12px 4px}h1{font-size:32px;margin:3px 0}.native,.hint{font-size:9px}input[type=range]{height:18px}}
+@media(max-height:460px) and (orientation:landscape){header{top:6px}footer{bottom:10px}.controls{width:175px;padding:8px 12px 4px}h1{font-size:32px;margin:3px 0}.native,.hint{font-size:9px}#parameters input[type=range],#transport input[type=range]{height:18px}}
 #film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020304;pointer-events:none}
 [hidden]{display:none!important}
 header{align-items:center}
@@ -82,11 +83,16 @@ body.end-dark:not(.show-tools),body.end-dark:not(.show-tools) canvas{cursor:none
       document.head.append(bridge)
     }
   </script>
+  <link rel="stylesheet" href="../studio-player.css?v=5">
+  <script src="../studio-player.js?v=5" data-work="gargantua"></script>
+  <link rel="stylesheet" href="../gallery-minimal.css">
+  <script defer src="../gallery-ambience.js"></script>
+  <script src="../gallery-minimal.js?v=3"></script>
 </head>
 <body>
 <main>
 <canvas id="viewport" tabindex="0" aria-label="卡冈图雅黑洞交互观测。拖动或按方向键环绕，滚轮、双指或加减键缩放。"></canvas>
-<video id="film" poster="./poster.webp" muted playsinline preload="auto" aria-label="30 秒高清运镜，追上高速绕转的吸积盘，沿螺旋轨迹落入黑洞，最终进入黑暗"></video>
+<video id="film" muted playsinline preload="auto" aria-label="30 秒高清运镜，追上高速绕转的吸积盘，沿螺旋轨迹落入黑洞，最终进入黑暗"></video>
 <header aria-label="视图工具">
 <button id="viewMode" type="button" class="modeButton"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8c3.5-5.6 8.5-5.6 12 0-3.5 5.6-8.5 5.6-12 0Z"/><circle cx="8" cy="8" r="1.8"/></svg><span>自由观察</span></button>
 <button hidden id="reset" type="button" aria-label="还原视角" title="还原视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 10a7.4 7.4 0 1 1 .5 5.3M4.6 4.7v5.5h5.5"/></svg></button>
@@ -698,7 +704,10 @@ void main(){
     vec3 halo=.08*light(texture(glow0,uv).rgb)+.10*light(texture(glow1,uv).rgb)
              +.16*light(texture(glow2,uv).rgb)+.20*light(texture(glow3,uv).rgb);
     vec2 frame=uv-.5;
-    vec3 linear=(direct+halo*raw.a)*(1.-.28*dot(frame,frame));
+    // Local roll-off retains fine structure at the bright approaching edge.
+    float bright=max(direct.r,max(direct.g,direct.b));
+    vec3 linear=(direct+halo*raw.a*mix(1.04,.70,smoothstep(.24,2.,bright)))*(1.-.23*dot(frame,frame));
+    linear*=mix(vec3(.94,.99,1.10),vec3(1.04,1.0,.96),smoothstep(.01,.65,bright));
     vec3 srgb=toSRGB(acesFilmic(linear));
     float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
     color=vec4(clamp(srgb+dither/255.*smoothstep(.0,.018,max(srgb.r,max(srgb.g,srgb.b))),0.,1.),1.);
@@ -711,8 +720,11 @@ const canvas=el('viewport'),notice=el('notice');
 let handoffTime=0,livePhase=[0,-.42,0];
 let gl=null,mode='film',liveReady=false;
 const film=el('film');
+const inGallery=window!==parent && new URLSearchParams(location.search).get('embed')==='rainverse';
+const sandboxed=inGallery && window.origin==='null';
+if (!inGallery) film.poster='./poster.webp';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-const initial={yaw:0.08,pitch:0.132,radius:27.8,roll:-.065,truck:0,lens:1,lead:0,track:0};
+const initial={yaw:0.14,pitch:0.184,radius:29.6,roll:-.08,truck:0,lens:1,lead:0,track:0};
 const orbit={...initial},target={...initial};
 // Inertial translation, pursuit, close pass and tidal braking share one film clock.
 const cameraKeys=[
@@ -982,6 +994,7 @@ function start(){
         if(gl.isContextLost()||!gl.isTexture(atlas.t))return;
         catalogueLoaded=true;message('星图解码失败，请重新打开页面。');
     };
+    if (sandboxed) plate.crossOrigin='anonymous';
     plate.src='./sky.webp';
     const gas=gl.createTexture();
     bind(7,gl.TEXTURE_3D,gas);
@@ -1120,7 +1133,7 @@ function start(){
         gl.useProgram(compose.obj);
         [resolved,levels[1],levels[2],levels[4],levels[5]].forEach((t,i)=>bind(2+i,gl.TEXTURE_2D,t.t));
         draw();notice.hidden=true;
-        film.hidden=true;fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0));gl.flush();
+        if(!film.hidden){film.hidden=true;document.documentElement.removeAttribute('data-rendering');}fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0));gl.flush();
         animation=requestAnimationFrame(render);
     }
     if(resumeOnVisibility)document.removeEventListener('visibilitychange',resumeOnVisibility);
@@ -1162,12 +1175,59 @@ function updateMode(){
     el('viewMode').querySelector('span').textContent=label;
     el('viewMode').setAttribute('aria-label',label);
 }
-function readFilmTime(){
-    syncEndDark();
-    const t=Math.min(30,film.currentTime||0);
-    el('scrub').value=String(t);el('scrub').style.setProperty('--fill',(t/30*100)+'%');
-    el('timecode').value='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:30';
+// The visible timeline is the native scrub control. During a drag the pointer
+// owns it. Commit one seek on release, even if the target segment isn't cached.
+const scrub=el('scrub');
+let scrubbing=false, resumeDrag=false, tickId=0;
+const filmLength=()=>Number.isFinite(film.duration)&&film.duration>0 ? film.duration : 30;
+const stamp=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
+function paintTime(){
+    const t=Number(scrub.value), total=Number(scrub.max);
+    const value=stamp(t)+' / '+stamp(total);
+    if(scrub.getAttribute('aria-valuetext')!==value){
+        el('timecode').value=value;
+        scrub.setAttribute('aria-valuetext',value);
+    }
+    window.studioRange?.(scrub);
 }
+function readFilmTime(){
+    if(scrubbing)return;
+    syncEndDark();
+    // Normalize the final 29.999999 s MSE timestamp to the slider step.
+    const end=Math.round(filmLength()*100)/100;
+    if(+scrub.max!==end)scrub.max=String(end);
+    scrub.value=String(film.ended?end:film.currentTime||0);
+    paintTime();
+}
+function followFrame(){
+    tickId=0;
+    if(film.paused||film.ended||mode!=='film'||scrubbing)return;
+    readFilmTime();
+    tickId=requestAnimationFrame(followFrame);
+}
+function commitSeek(){
+    if(film.readyState<1)return;
+    film.currentTime=Number(scrub.value);
+    paintTime();
+}
+function finishDrag(){
+    if(!scrubbing)return;
+    scrubbing=false;commitSeek();
+    if(resumeDrag && Number(scrub.value)<filmLength()-.005)playFilm();
+}
+scrub.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||film.readyState<1)return;
+    scrubbing=true;
+    resumeDrag=!film.paused&&!film.ended;
+    if(resumeDrag)film.pause();
+});
+scrub.addEventListener('input',()=>scrubbing?paintTime():commitSeek());
+scrub.addEventListener('change',finishDrag);
+window.addEventListener('pointerup',finishDrag);
+window.addEventListener('pointercancel',finishDrag);
+window.addEventListener('blur',finishDrag);
+film.addEventListener('playing',()=>{if(!tickId)followFrame()});
+film.addEventListener('pause',()=>{cancelAnimationFrame(tickId);tickId=0});
 function playbackButton(){
     const paused=film.paused||film.ended,label=film.ended?'重播运镜':paused?'播放运镜':'暂停运镜';
     el('toggle').title=label;el('toggle').setAttribute('aria-label',label);
@@ -1176,35 +1236,38 @@ function playbackButton(){
 function playFilm(){
     wantsPlayback=true;
     if(!film.hasAttribute('src'))return;
-    if(film.ended)film.currentTime=0;
+    if(film.ended || film.currentTime>=filmLength()-.005)film.currentTime=0;
     film.play().catch(e=>{if(e.name==='NotSupportedError')filmFailed();playbackButton();});
 }
 function enterFilm(){
     cancelAnimationFrame(animation);animation=0;
+    document.documentElement.removeAttribute('data-rendering');
     mode='film';film.hidden=false;notice.hidden=true;updateMode();
-    film.currentTime=0;readFilmTime();playFilm();
+    readFilmTime();if(wantsPlayback && !film.ended)playFilm();
 }
 function enterLive(){
     if(mode==='live')return true;
     const playhead=film.currentTime||0;
     // Once the camera is swallowed, restart free observation outside the shadow.
     const time=flightPose(playhead).radius<=1.67?6.25:Math.min(30-1/60,playhead);
+    if(film.readyState>=2)wantsPlayback=!film.paused;
     film.pause();Object.assign(orbit,flightPose(time),{track:1});Object.assign(target,orbit);
     simulationTime=time;handoffTime=time;livePhase=filmPhase(time);mode='live';updateMode();
     try{
         if(!gl)gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
         if(!gl||gl.isContextLost())throw Error('自由观察需要可用的 WebGL 2，可以继续观看运镜。');
-        if(!liveReady){start();liveReady=true;}
+        if(!liveReady){document.documentElement.setAttribute('data-rendering','');start();liveReady=true;}
         else resumeOnVisibility();
         return true;
     }catch(e){
         console.warn(e.message);
-        mode='film';film.hidden=false;updateMode();message(e.message);return false;
+        document.documentElement.removeAttribute('data-rendering');
+        mode='film';film.hidden=false;updateMode();if(wantsPlayback)playFilm();message(e.message);return false;
     }
 }
 el('viewMode').onclick=()=>{if(mode==='film'){if(enterLive())canvas.focus({preventScroll:true});}else enterFilm();};
 el('toggle').onclick=()=>{if(film.paused)playFilm();else{wantsPlayback=false;film.pause();}};
-el('scrub').addEventListener('input',e=>{film.currentTime=Number(e.target.value);readFilmTime();});
+
 for(const evt of ['timeupdate','seeked','loadedmetadata','ended'])film.addEventListener(evt,readFilmTime);
 for(const evt of ['play','pause','ended'])film.addEventListener(evt,playbackButton);
 document.addEventListener('keydown',e=>{
@@ -1212,6 +1275,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='Space'){e.preventDefault();el('toggle').click();}
 });
 function filmFailed(){
+    window.studioLoad?.(1);
     if(mode!=='film')return;
     if(enterLive())message('当前浏览器无法解码影片，已切换到自由观察。');
     else message('当前浏览器无法播放 H.264 影片，也无法启动 WebGL 2。');
@@ -1228,7 +1292,8 @@ let wantsPlayback=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function loadFilm() {
   const playlist = './film/tour.m3u8';
   const codec = 'video/mp4; codecs="avc1.640033"';
-  if (!window.MediaSource?.isTypeSupported(codec) && film.canPlayType('application/vnd.apple.mpegurl')) {
+  // WebKit rejects blob:null media URLs in the sandboxed local preview.
+  if ((sandboxed || !window.MediaSource?.isTypeSupported(codec)) && film.canPlayType('application/vnd.apple.mpegurl')) {
     film.src = playlist;
     if (wantsPlayback) playFilm();
     return;
@@ -1239,6 +1304,7 @@ async function loadFilm() {
   const open = new Promise(resolve => source.addEventListener('sourceopen', resolve, {once:true}));
   film.src = url;
   // Request the small initialization header in parallel with the timeline.
+  window.studioLoad?.(.18);
   const [response, header] = await Promise.all([fetch(playlist), fetch('./film/start.mp4')]);
   if (!response.ok || !header.ok) throw Error('Missing film metadata');
   const list = await response.text();
@@ -1258,16 +1324,21 @@ async function loadFilm() {
     buffer.onerror = reject;
     buffer.appendBuffer(bytes);
   });
+  // Fetch the first keyframe while the initialization header is parsed.
+  let first = fetch('./film/' + parts[0].file).catch(()=>null);
   const get = async file => {
-    const response = await fetch('./film/' + file);
+    const warm = file===parts[0].file && first;
+    if (warm) first=null;
+    const response = (warm && await warm) || await fetch('./film/' + file);
     if (!response.ok) throw Error('Film unavailable');
     return response;
   };
   await append(await header.arrayBuffer());
-  source.duration = duration;
+  window.studioLoad?.(.43);
+  source.duration = Math.round(duration*1000)/1000;
   let busy = false;
   function needed() {
-    const t = film.currentTime;
+    const t = Math.min(film.currentTime, duration - .001);
     const ahead = film.paused ? 0 : 3;
     return parts.find(part => {
       if (t >= part.end || part.start > t + ahead) return false;
@@ -1292,11 +1363,20 @@ async function loadFilm() {
             buffer.remove(0, film.currentTime - 6);
           });
         }
-        const reader = (await get(part.file)).body.getReader();
-        while (true) {
-          const {done, value} = await reader.read();
-          if (done) break;
-          await append(value);
+        const response = await get(part.file);
+        if (film.readyState < 2 && part.start===0 && response.body) {
+          // Get the first frame on screen early. Later segments use a single append.
+          const reader = response.body.getReader();
+          let bytes = 0, total = Number(response.headers.get('Content-Length'));
+          while (true) {
+            const {done,value} = await reader.read();
+            if (done) break;
+            bytes+=value.byteLength;
+            if (total) window.studioLoad?.(.43+.49*bytes/total);
+            await append(value);
+          }
+        } else {
+          await append(await response.arrayBuffer());
         }
         if (needed() === part) throw Error('Incomplete film segment');
       }
@@ -1314,6 +1394,7 @@ async function loadFilm() {
   if (mode === 'film' && wantsPlayback) playFilm();
   await pump();
 }
+film.addEventListener('loadeddata',()=>window.studioLoad?.(1),{once:true});
 film.muted=true;updateMode();readFilmTime();playbackButton();
 document.addEventListener('DOMContentLoaded',()=>loadFilm().catch(filmFailed),{once:true});
 

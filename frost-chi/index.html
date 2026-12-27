@@ -6,15 +6,15 @@
   <title>霜螭</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../gallery-film.css">
-  <script src="../gallery-minimal.js" data-ui="#controls"></script>
-  <script defer src="../gallery-film.js?v=2"></script>
+  <link rel="stylesheet" href="../gallery-minimal.css">
+  <script src="../gallery-minimal.js?v=3" data-ui="#controls"></script>
+  <script defer src="../gallery-film.js?v=3"></script>
 </head>
 <body>
   <video muted autoplay playsinline loop poster="./cover.webp" data-avc="64002a" aria-label="霜螭，点击或按空格播放和暂停"></video>
   <nav id="controls" aria-label="播放控制">
     <button id="play" title="播放或暂停 (空格)">播放</button>
     <input id="seek" type="range" min="0" step="0.01" value="0" disabled aria-label="播放进度">
-    <button id="sound" title="切换声音 (M)">开启声音</button>
   </nav>
   <button id="retry" hidden>重新加载</button>
 </body>

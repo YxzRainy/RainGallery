@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" href="../mark.svg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1115">
@@ -28,6 +29,11 @@ canvas{cursor:grab;outline:none}canvas.dragging{cursor:grabbing}
       document.head.append(bridge)
     }
   </script>
+  <link rel="stylesheet" href="../studio-player.css?v=5">
+  <script src="../studio-player.js?v=5" data-work="hadal-07"></script>
+  <link rel="stylesheet" href="../gallery-minimal.css">
+  <script defer src="../gallery-ambience.js"></script>
+  <script src="../gallery-minimal.js?v=3"></script>
 </head>
 <body>
 <canvas id="view" aria-label="无限工业深渊，拖动可自由转向，WASD 飞行，Q 和 E 升降"></canvas>
@@ -64,9 +70,6 @@ uniform float coneSlope;
 #else
 out vec4 outColor;
 uniform highp sampler2D tileDepth, tileLight;
-#ifdef EDGE_PASS
-uniform highp sampler2D primaryFrame;
-#endif
 #endif
 uniform vec2 resolution, look, sampleShift;
 uniform vec3 eye;
@@ -454,7 +457,8 @@ vec3 normalAt(vec3 p,float e){
                    k.yxy*localDistance(p+k.yxy*e,mask)+k.xxx*localDistance(p+k.xxx*e,mask));
 }
 float ambientOcclusion(vec3 p,vec3 n,float steps){
-  int mask=localGroups(p,12.);
+  // The five contact probes end 5.28 m along the normal.
+  int mask=localGroups(p+n*5.3,5.4);
   float oc=0.,weight=1.;
   for(int i=0;i<5;i++){
     float h=.25*exp2(float(i)*1.10);
@@ -464,7 +468,8 @@ float ambientOcclusion(vec3 p,vec3 n,float steps){
   return clamp(exp(-1.22*oc)*(1.-.15*smoothstep(35.,102.,steps)),.10,1.);
 }
 float shadow(vec3 p,vec3 l){
-  int mask=localGroups(p,48.);
+  // Bound the direction of the shadow ray, including its final step.
+  int mask=localGroups(p+l*21.4,21.5);
   float t=.11,shade=1.;
   for(int i=0;i<15;i++){
     float h=localDistance(p+l*t,mask);
@@ -630,18 +635,6 @@ vec3 scatter(vec3 p){
 }
 vec3 encodeHDR(vec3 v){return sqrt(clamp(v/12.,0.,1.));}
 void main(){
-#ifdef EDGE_PASS
-  ivec2 px=ivec2(gl_FragCoord.xy),endPx=textureSize(primaryFrame,0)-1;
-  vec4 first=texelFetch(primaryFrame,px,0);
-  float silhouette=0.,contrast=0.;
-  for(int k=0;k<4;k++){
-    ivec2 off=k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1);
-    vec4 other=texelFetch(primaryFrame,clamp(px+off,ivec2(0),endPx),0);
-    silhouette=max(silhouette,abs(first.a-other.a));
-    contrast=max(contrast,abs(dot(first.rgb-other.rgb,vec3(.25,.55,.20))));
-  }
-  if(silhouette<.011 && contrast<.104){outColor=first;return;}
-#endif
   vec2 xy=(uv-.5+sampleShift/resolution)*vec2(resolution.x/resolution.y,1.);
   vec3 ro=eye+vec3(sin(time*6.3),sin(time*7.1),0.)*.005;
   vec3 fwd=vec3(sin(look.x)*cos(look.y),sin(look.y),cos(look.x)*cos(look.y));
@@ -678,15 +671,21 @@ void main(){
   float d=max(0.,dot(bits,vec2(256.,1.))*(FAR/65535.)-.022);
   vec3 light=texelFetch(tileLight,tile,0).rgb;
   vec3 volume=12.*light*light;
-  float mat=0.,steps=0.,eps=.014; bool hit=false;
+  float mat=0.,steps=0.,eps=.014,volumeStart=d; bool hit=false;
   for(int i=0;i<150;i++){
     vec3 p=ro+rd*d;vec2 h=scene(p);steps=float(i);
     eps=.006+min(.125,d*.00026);
-    if(h.x<eps){hit=true;mat=h.y;break;}
-    float seg=min(min(h.x*.89,19.),FAR-d);
-    volume+=scatter(p+rd*(.5*seg))*(exp(-.00365*(d+.5*seg))*seg);
-    d+=seg;
-    if(d>=FAR-.01)break;
+    hit=h.x<eps;mat=h.y;
+    if(!hit)d+=min(min(h.x*.89,19.),FAR-d);
+    // Near a surface the geometric steps get very short. Integrate the
+    // smoother fog over a longer interval, stopping at the actual hit.
+    bool ended=hit||d>=FAR-.01||i==149;
+    if(d-volumeStart>=1.6||ended){
+      float mid=.5*(d+volumeStart);
+      volume+=scatter(ro+rd*mid)*(exp(-.00365*mid)*(d-volumeStart));
+      volumeStart=d;
+    }
+    if(ended)break;
   }
   vec3 fog=fogColor(rd),col=fog;
   if(hit){
@@ -696,12 +695,6 @@ void main(){
     col=mix(fog,col,trans);
   }
   outColor=vec4(encodeHDR(col+volume),log2(1.+(hit?d:FAR))/log2(1.+FAR));
-#ifdef EDGE_PASS
-  // A second independent ray measures subpixel coverage at silhouettes.
-  // Keep one actual surface depth for history validation at this boundary.
-  outColor.rgb=sqrt(.5*(first.rgb*first.rgb+outColor.rgb*outColor.rgb));
-  outColor.a=first.a;
-#endif
 #endif
 }
 </script>
@@ -740,15 +733,33 @@ mat3 basis(vec4 cam){
   return mat3(r*cos(cam.z)+u*sin(cam.z),u*cos(cam.z)-r*sin(cam.z),f);
 }
 void main(){
-  vec4 c=texture(currentFrame,uv);
+  // Reconstruct on a stable grid. Undo the ray jitter before filtering and
+  // take depth from a single surface, never a blend of the cable and wall.
+  vec2 samplePos=uv/texel-sampleShift;
+  vec2 center=floor(samplePos)+.5;
+  vec2 delta=samplePos-center;
+  vec4 c=texture(currentFrame,center*texel);
+  vec3 lo=c.rgb,hi=c.rgb;
+  vec3 fresh=vec3(0.);
+  vec2 base=floor(samplePos-.5)+.5;
+  vec2 mixXY=smoothstep(vec2(0.),vec2(1.),samplePos-base);
+  for(int j=0;j<4;j++){
+    vec2 off=vec2(j&1,j>>1);
+    vec2 w=mix(1.-mixXY,mixXY,off);
+    vec3 color=texture(currentFrame,(base+off)*texel).rgb;
+    lo=min(lo,color);hi=max(hi,color);
+    fresh+=color*w.x*w.y;
+  }
+  c.rgb=fresh;
   if(historyWeight<=0.){accum=c;return;}
   vec2 aspect=vec2(texel.y/texel.x,1.);
   vec3 ray=basis(nowCamera)*normalize(vec3((uv-.5)*aspect,nowCamera.w));
   float depth=exp2(c.a*log2(711.))-1.;
   vec3 oldView=transpose(basis(oldCamera))*(eyeDelta+ray*depth);
   vec2 oldUV=.5+oldCamera.w*oldView.xy/(aspect*max(.001,oldView.z));
-  if(oldView.z<=.01 || any(lessThan(oldUV,texel*.5)) || any(greaterThan(oldUV,1.-texel*.5))){accum=c;return;}
-  vec2 pos=oldUV/texel-.5;
+  vec2 historySize=vec2(textureSize(historyFrame,0));
+  vec2 pos=oldUV*historySize-.5;
+  if(oldView.z<=.01 || any(lessThan(pos,vec2(0.))) || any(greaterThan(pos,historySize-1.))){accum=c;return;}
   ivec2 idx=ivec2(floor(pos));vec2 f=fract(pos);
   float expected=log2(1.+length(oldView))/log2(711.);
   vec3 hist=vec3(0.);float total=0.;
@@ -760,17 +771,10 @@ void main(){
     float valid=1.-smoothstep(.0045,.018,abs(h.a-expected));
     float weight=w.x*w.y*valid;hist+=h.rgb*weight;total+=weight;
   }
-  vec3 lo=c.rgb,hi=c.rgb;vec3 crossSum=vec3(0.);
-  for(int j=0;j<4;j++){
-    vec2 axis=j==0?vec2(1,0):j==1?vec2(-1,0):j==2?vec2(0,1):vec2(0,-1);
-    vec3 s=texture(currentFrame,uv+axis*texel).rgb;
-    lo=min(lo,s);hi=max(hi,s);crossSum+=s;
-  }
   hist=clamp(hist/max(total,.00001),lo-.007,hi+.007);
   float motion=length((uv-oldUV)/texel);
-  float blend=historyWeight*min(1.,total*1.5)*mix(1.,.78,smoothstep(3.,28.,motion));
-  // A small spatial contribution also antialiases newly revealed contours.
-  vec3 fresh=mix(c.rgb,.25*crossSum,(1.-min(1.,total*2.))*.12);
+  float confidence=smoothstep(.02,.36,dot(delta,delta));
+  float blend=historyWeight*min(1.,total*1.5)*mix(.8,1.1,confidence)*mix(1.,.78,smoothstep(3.,28.,motion));
   accum=vec4(mix(fresh,hist,blend),c.a);
 }
 </script>
@@ -787,25 +791,31 @@ void main(){
   vec3 e=texture(src,uv+vec2(texel.x,0.)).rgb, w=texture(src,uv-vec2(texel.x,0.)).rgb;
   vec3 lo=min(c,min(min(n,s),min(e,w))),hi=max(c,max(max(n,s),max(e,w)));
   vec3 detail=c-.25*(n+s+e+w);
-  vec3 axis=clamp(c+.22*detail,lo,hi);
+  vec3 axis=clamp(c+.48*detail,lo,hi);
   vec2 fringe=v*dot(v,v)*texel*.40;
   axis+=vec3(texture(src,uv+fringe).r-c.r,0.,texture(src,uv-fringe).b-c.b);
   vec3 light=texture(bloomTex,uv).rgb;
-  vec3 hdr=(axis*axis+light*light*.23)*12.;
+  vec3 hdr=(axis*axis+light*light*.192)*12.;
   float vig=1.-.27*smoothstep(.12,.78,length(v*vec2(1.,.9)));
   float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
-  outColor=vec4(pow(aces(hdr*vig*.94),vec3(1./2.2))+grain*.0032,1.);
+  // Keep the blue fog separate from the furnace blooms.
+  float lum=dot(hdr,vec3(.2126,.7152,.0722));
+  vec3 grade=mix(vec3(.79,.93,1.03),vec3(1.08,1.01,.94),smoothstep(.045,.69,lum));
+  vec3 metal=mix(vec3(lum),hdr,1.08);
+  outColor=vec4(pow(aces(max(vec3(0.),metal*grade*vig*.99)),vec3(1./2.2))+grain*.0024,1.);
 }
 </script>
 
 <script>
 'use strict';
 (() => {
+  window.studioLoad?.(.3);
   const canvas=document.getElementById('view'), notice=document.getElementById('notice');
   const motion=document.getElementById('motion'), palette=document.getElementById('palette');
   const depth=document.getElementById('depth'), dose=document.getElementById('dose');
+  const embedded=window!==parent&&new URLSearchParams(location.search).get('embed')==='rainverse';
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
-  if(!gl){notice.textContent='此场景需要 WebGL2。请启用浏览器硬件加速后重新打开。';return;}
+  if(!gl){window.studioLoad?.(1);notice.textContent='此场景需要 WebGL2。请启用浏览器硬件加速后重新打开。';return;}
   const compile=(type,id,flag)=>{
     const s=gl.createShader(type);
     const source=document.getElementById(id).textContent.trim();
@@ -823,16 +833,15 @@ void main(){
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
     return {p,...Object.fromEntries(names.split(' ').map(n=>[n,gl.getUniformLocation(p,n)]))};
   }
-  let coarse,world,edge,blur,resolve,film;
+  let coarse,world,blur,resolve,film;
   try{
     const viewUniforms='resolution look eye optics time theme sampleShift';
     coarse=program('world',viewUniforms+' coneSlope','TILE_PASS');
     world=program('world',viewUniforms+' tileDepth tileLight');
-    edge=program('world',viewUniforms+' tileDepth tileLight primaryFrame','EDGE_PASS');
     blur=program('bloom','src axis extract');
     resolve=program('taa','currentFrame historyFrame texel sampleShift nowCamera oldCamera eyeDelta historyWeight');
     film=program('film','src bloomTex texel');
-  }catch(error){console.error(error);notice.textContent='着色器无法启动。'+error.message;return;}
+  }catch(error){window.studioLoad?.(1);console.error(error);notice.textContent='着色器无法启动。'+error.message;return;}
   gl.deleteShader(vertex);
   gl.bindVertexArray(gl.createVertexArray());
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
@@ -855,14 +864,16 @@ void main(){
     }
     return {texture,light,fb,w:0,h:0};
   }
-  const tiles=target(true),sceneTarget=target(),covered=target(),horizontal=target(),glow=target();
+  const tiles=target(true),sceneTarget=target(),horizontal=target(),glow=target();
   let history=target(),resolved=target(),lastView=null,sampleCount=0,settle=0;
   // Eight different positions inside a pixel. The cycle has zero mean.
   const samples=[[1,-3],[-1,3],[5,1],[-3,-5],[-5,5],[-7,-1],[3,7],[7,-7]];
   let jitter=[0,0];
   function resetHistory(){lastView=null;sampleCount=0;settle=0;}
   const maxTexture=gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  let quality=1,needsSize=true;
+  // Budget the expensive rays by pixel count, independently of display DPI.
+  const minPixels=embedded?160000:230400, maxPixels=embedded?1440000:2764800;
+  let pixels=embedded?460800:622080,needsSize=true,still=false;
   function allocate(buf,w,h){
     if(buf.w===w&&buf.h===h)return;
     buf.w=w;buf.h=h;
@@ -875,17 +886,18 @@ void main(){
   }
   function resize(){
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    const dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(8294400/(w*h)),maxTexture/Math.max(w,h));
+    const dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(3317760/(w*h)),maxTexture/Math.max(w,h));
     const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
-    // Keep the requested clarity on large screens even during free flight.
-    const peak=Math.min(1,Math.sqrt(5308416/(cw*ch)));
-    const floor=Math.min(peak,Math.sqrt(2764800/(cw*ch)));
-    const renderScale=Math.max(floor,peak*quality);
+    const budget=still?Math.min(maxPixels,pixels*3):pixels;
+    const renderScale=Math.min(1,Math.sqrt(budget/(cw*ch)));
     const sw=Math.max(2,Math.round(cw*renderScale)),sh=Math.max(2,Math.round(ch*renderScale));
-    if(sw!==sceneTarget.w || sh!==sceneTarget.h){resetHistory();}
-    allocate(sceneTarget,sw,sh);allocate(covered,sw,sh);
-    allocate(history,sw,sh);allocate(resolved,sw,sh);
+    // Keep the accumulated detail when only the ray budget changes.
+    const outputScale=Math.max(renderScale,Math.min(1,Math.sqrt(1440000/(cw*ch))));
+    const hw=Math.max(1,Math.round(cw*outputScale)),hh=Math.max(1,Math.round(ch*outputScale));
+    if(hw!==history.w||hh!==history.h)resetHistory();
+    allocate(sceneTarget,sw,sh);
+    allocate(history,hw,hh);allocate(resolved,hw,hh);
     allocate(horizontal,Math.max(1,Math.ceil(sw/4)),Math.max(1,Math.ceil(sh/4)));
     allocate(glow,horizontal.w,horizontal.h);
     allocate(tiles,horizontal.w,horizontal.h);
@@ -955,7 +967,7 @@ function sampleFilm(seconds){
   const rad=Math.PI*2;
   let auto=true,paused=false,alt=false,scheme=0,clock=0,routeTime=0;
   let joyX=0,joyY=0,hoverX=0,hoverY=0,trimX=0,trimY=0;
-  let dirty=true,raf=0,lost=false,last=0,avg=16.7,frames=0,hintTimer=0;
+  let dirty=true,raf=0,lost=false,last=0,frameTime=0,frames=0,smoothFrames=0,hintTimer=0;
   const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
   function guide(){
     guidance.textContent=touchUI?'拖动转向 · 左下拖动飞行':'拖动转向 · 滚轮前后飞行\nWASD 移动 · Q / E 升降 · R 回到巡航';
@@ -983,10 +995,12 @@ function sampleFilm(seconds){
     reel.textContent='▶ 30 s';reel.setAttribute('aria-pressed','false');
   }
   function filmPose(){
+    timeline.value=String(filmTime);
     const shot=sampleFilm(filmTime);
     Object.assign(air,{x:shot.x,y:shot.y,z:shot.z,yaw:shot.yaw+trimX,pitch:shot.pitch+trimY});
     filmBank=shot.bank;filmLens=shot.lens;
-    reel.textContent='■ '+String(Math.max(0,Math.ceil(30-filmTime))).padStart(2,'0')+' s';
+    const countdown='■ '+String(Math.max(0,Math.ceil(30-filmTime))).padStart(2,'0')+' s';
+    if(reel.textContent!==countdown)reel.textContent=countdown;
   }
   function playFilm(){
     if(filming){manual();return;}
@@ -1061,7 +1075,10 @@ function sampleFilm(seconds){
     if(forward||strafe||rise)fly(forward,strafe,rise,dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?43:14));
   }
   function schedule(){if(!raf&&!lost&&!document.hidden)raf=requestAnimationFrame(frame);}
-  function wake(){dirty=true;settle=0;schedule();}
+  function wake(){
+    if(still){still=false;needsSize=true;}
+    dirty=true;settle=0;schedule();
+  }
   function setView(pass,target){
     targetPass(target);gl.useProgram(pass.p);
     gl.uniform2f(pass.resolution,sceneTarget.w,sceneTarget.h);
@@ -1080,10 +1097,7 @@ function sampleFilm(seconds){
     setView(world,sceneTarget);
     bind(tiles.texture,0);bind(tiles.light,1);
     gl.uniform1i(world.tileDepth,0);gl.uniform1i(world.tileLight,1);tri();
-    setView(edge,covered);
-    gl.uniform2f(edge.sampleShift,-jitter[0],-jitter[1]);
-    bind(tiles.texture,0);bind(tiles.light,1);bind(sceneTarget.texture,2);
-    gl.uniform1i(edge.tileDepth,0);gl.uniform1i(edge.tileLight,1);gl.uniform1i(edge.primaryFrame,2);tri();
+    // Reuse jittered samples across frames instead of marching silhouettes twice.
     const portrait=Math.max(0,Math.min(1,(aspect-.62)/.93));
     const t=Math.max(0,Math.min(1,(aspect-.52)/1.03));
     const focal=filmLens>0?filmLens*(.75+.25*portrait*portrait*(3-2*portrait)):.62+.16*t*t*(3-2*t);
@@ -1091,7 +1105,7 @@ function sampleFilm(seconds){
       eye:[air.x+.005*Math.sin(clock*6.3),air.y+.005*Math.sin(clock*7.1),air.z]};
     const prev=lastView||cur;
     targetPass(resolved);gl.useProgram(resolve.p);
-    bind(covered.texture,0);bind(history.texture,1);
+    bind(sceneTarget.texture,0);bind(history.texture,1);
     gl.uniform1i(resolve.currentFrame,0);gl.uniform1i(resolve.historyFrame,1);
     gl.uniform2f(resolve.texel,1/sceneTarget.w,1/sceneTarget.h);gl.uniform2f(resolve.sampleShift,...jitter);
     gl.uniform4f(resolve.nowCamera,...cur.cam);gl.uniform4f(resolve.oldCamera,...prev.cam);
@@ -1102,12 +1116,16 @@ function sampleFilm(seconds){
     filter(horizontal,history,3.2/sceneTarget.w,0,1);
     filter(glow,horizontal,0,1.15/horizontal.h,0);
     targetPass(null);gl.useProgram(film.p);bind(history.texture,0);bind(glow.texture,1);
-    gl.uniform1i(film.src,0);gl.uniform1i(film.bloomTex,1);gl.uniform2f(film.texel,1/sceneTarget.w,1/sceneTarget.h);
+    gl.uniform1i(film.src,0);gl.uniform1i(film.bloomTex,1);gl.uniform2f(film.texel,1/history.w,1/history.h);
     tri();
-    depth.textContent=(4826+34.8-air.y).toFixed(1).padStart(7,'0');
+    const meters=(4826+34.8-air.y).toFixed(1).padStart(7,'0');
     const proximity=Math.hypot(air.x-14,repeat(air.z-26,288),repeat(air.y-4.46,192)*.7);
-    dose.textContent=(.18+.86*Math.exp(-proximity*.022)+.013*Math.sin(clock*.63)).toFixed(2);
+    const reading=(.18+.86*Math.exp(-proximity*.022)+.013*Math.sin(clock*.63)).toFixed(2);
+    if(depth.textContent!==meters)depth.textContent=meters;
+    if(dose.textContent!==reading)dose.textContent=reading;
   }
+  let firstPaint=true;
+  window.studioLoad?.(.75);
   function frame(now){
     raf=0;if(lost||document.hidden)return;
     const elapsed=last?Math.max(0,(now-last)/1000):0;last=now;
@@ -1133,17 +1151,26 @@ function sampleFilm(seconds){
     const themeChange=Math.abs(Number(alt)-scheme)>.0005;
     scheme+=(Number(alt)-scheme)*(1-Math.exp(-dt*8.2));
     if(moving||themeChange||!paused)settle=0;
+    // Restore extra detail only after the paused camera has actually stopped.
+    if(paused&&!still&&settle===5){still=true;needsSize=true;resetHistory();}
     if(dirty||!paused||moving||themeChange||settle<8){draw();if(paused)settle++;}
+    if(firstPaint){firstPaint=false;window.studioLoad?.(1);}
     dirty=false;
     if(!paused&&elapsed>.001){
-      avg+=.09*(Math.min(260,elapsed*1000)-avg);
-      // A wide dead band avoids resize oscillation near a 60 Hz refresh.
-      if(++frames>=(avg>42?8:48)){
-        let next=quality;
-        if(avg>20.5)next=Math.max(.42,quality*(avg>34?.82:.94));
-        else if(avg<17.2)next=Math.min(1,quality+.025);
-        if(next!==quality){quality=next;needsSize=true;}
-        frames=0;
+      frameTime+=Math.min(80,elapsed*1000);
+      if(++frames===18){
+        const avg=frameTime/frames;
+        frames=0;frameTime=0;
+        smoothFrames=avg<17.6?smoothFrames+18:0;
+        // Drop a tier within a few tenths of a second on a slow GPU, but
+        // only increase after smooth flight to avoid repeated allocations.
+        if(avg>21.5||smoothFrames>=90){
+          const ceiling=Math.min(maxPixels,canvas.width*canvas.height);
+          const factor=avg>21.5?clamp(18/avg,.60,.87):1.13;
+          const next=clamp(Math.round(pixels*factor),Math.min(minPixels,ceiling),ceiling);
+          if(next!==pixels){pixels=next;needsSize=true;}
+          smoothFrames=0;
+        }
       }
     }
     if(!paused||moving||themeChange||settle<8)schedule();else last=0;
@@ -1160,6 +1187,17 @@ function sampleFilm(seconds){
     document.documentElement.style.setProperty('--signal',alt?'#91d9df':'#f4aa64');
     document.documentElement.style.setProperty('--cool',alt?'#c89970':'#80b8be');wake();
   }
+  const timeline=document.createElement('input');
+  timeline.type='range';timeline.id='route-time';timeline.min=0;timeline.max=30;
+  timeline.step=.01;timeline.value=0;timeline.hidden=true;
+  timeline.setAttribute('aria-label','巡航进度');
+  reel.after(timeline);
+  timeline.addEventListener('input',()=>{
+    const seconds=Number(timeline.value);
+    if(!filming)playFilm();
+    filmTime=Math.min(29.99,seconds);clock=filmTime;last=0;trimX=trimY=0;
+    resetHistory();filmPose();wake();
+  });
   reel.addEventListener('click',playFilm);
   motion.addEventListener('click',setPause);palette.addEventListener('click',swap);
   pilot.addEventListener('click',()=>{if(auto)manual();else restart();});

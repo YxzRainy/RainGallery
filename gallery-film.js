@@ -2,7 +2,6 @@
   const find = id => document.getElementById(id)
   const video = document.querySelector('video')
   const play = find('play')
-  const sound = find('sound')
   const seek = find('seek')
   const retry = find('retry')
   const playlist = './film/tour.m3u8'
@@ -36,10 +35,6 @@
     }
   }
   function toggle() { if (video.paused) start(); else video.pause() }
-  function mute() {
-    video.muted = !video.muted
-    sound.textContent = video.muted ? '开启声音' : '静音'
-  }
   video.addEventListener('error', fail)
   video.addEventListener('loadeddata', reveal, { once: true })
   video.addEventListener('playing', () => { retry.hidden = true; reveal() })
@@ -48,17 +43,17 @@
   video.addEventListener('durationchange', () => {
     if (Number.isFinite(video.duration)) { seek.max = video.duration; seek.disabled = false }
   })
-  video.addEventListener('timeupdate', () => {
+  function syncSeek() {
     if (document.documentElement.dataset.galleryUi === 'visible') seek.value = video.currentTime
-  })
+  }
+  video.addEventListener('timeupdate', syncSeek)
+  document.addEventListener('gallery:visibility', syncSeek)
   seek.oninput = () => { video.currentTime = Number(seek.value) }
   retry.onclick = () => location.reload()
   play.onclick = toggle
   video.onclick = event => { event.preventDefault(); toggle() }
-  sound.onclick = mute
   document.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
-    if (event.code === 'KeyM') mute()
     if (event.code === 'Space' && event.target === document.body) { event.preventDefault(); toggle() }
   })
   document.addEventListener('visibilitychange', () => {
