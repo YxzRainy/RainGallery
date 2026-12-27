@@ -29,6 +29,8 @@
       if (error.name === 'AbortError') return
       if (error.name !== 'NotAllowedError') return fail()
       // With autoplay disabled the full picture remains a play target.
+      // Cancel WebKit's pending autoplay before the first tap can start it twice.
+      video.autoplay = false
       play.textContent = '播放'
       reveal()
     }
@@ -51,7 +53,8 @@
   })
   seek.oninput = () => { video.currentTime = Number(seek.value) }
   retry.onclick = () => location.reload()
-  video.onclick = play.onclick = toggle
+  play.onclick = toggle
+  video.onclick = event => { event.preventDefault(); toggle() }
   sound.onclick = mute
   document.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
