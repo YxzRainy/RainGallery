@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05080c" />
+  <title>KESTREL K-9 — 磁轨突击平台 · 交互拆解档案</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+<link rel="preload" as="script" href="app.js?v=14">
+
+  <script>
+    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
+      const bridge = document.createElement('script')
+      bridge.dataset.ui = '#callouts, .masthead, #platformSwitch, .modules, #detail, .hud-bottom, #swapScreen, #cursor'
+      bridge.src = '../gallery-controls.js'
+      document.head.append(bridge)
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div class="ambient"></div>
+    <canvas id="scene" aria-label="可交互的 KESTREL K-9 磁轨步枪三维模型"></canvas>
+
+    <div class="post-vignette"></div>
+    <div class="post-scan"></div>
+    <div class="post-noise"></div>
+
+    <svg id="calloutLines" class="callout-lines" aria-hidden="true"></svg>
+    <div id="callouts" class="callouts"></div>
+
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-sigil" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none">
+            <path d="M22 2v40M2 22h40" stroke="currentColor" stroke-width=".7" opacity=".38"/>
+            <circle cx="22" cy="22" r="12" stroke="currentColor" stroke-width=".9"/>
+            <circle cx="22" cy="22" r="4.5" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M22 5.5 25 18l12.5 4L25 26l-3 12.5L19 26 6.5 22 19 18Z" stroke="currentColor" stroke-width=".8"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1 id="brandTitle">KESTREL <em>K–9</em></h1>
+          <p class="subtitle" id="brandSubtitle">磁轨突击平台</p>
+        </div>
+      </div>
+      <div class="system-status">
+        <span class="status-dot"></span>
+        <span class="status-label">ONLINE</span>
+        <span class="status-mono" id="moduleCountStatus">08 MODULES</span>
+      </div>
+    </header>
+
+    <nav class="platform-switch" id="platformSwitch" aria-label="枪械平台切换"></nav>
+
+    <aside class="modules" aria-label="模块索引">
+      <div class="modules-head">
+        <span class="panel-kicker">组件索引</span>
+        <span class="modules-count" id="moduleCount">08</span>
+      </div>
+      <div class="modules-rule"></div>
+      <div class="module-list" id="moduleList"></div>
+    </aside>
+
+    <section class="detail" id="detail" aria-live="polite" aria-hidden="true">
+      <div class="detail-top">
+        <span class="panel-kicker">组件</span>
+        <span class="detail-ref" id="detailRef">K9–01</span>
+        <button class="detail-close" id="detailClose" aria-label="关闭组件信息">
+          <svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      </div>
+      <div class="detail-hero">
+        <span class="detail-ghost" id="detailGhost">01</span>
+        <p class="detail-en" id="detailEn">HELIX CELL</p>
+        <h2 id="detailTitle">供能核心</h2>
+        <p class="detail-desc" id="detailDesc"></p>
+      </div>
+      <div class="specs" id="specs"></div>
+      <div class="logic">
+        <div class="logic-head">
+          <span class="panel-kicker">运行序列</span>
+          <span class="run-state"><i></i></span>
+        </div>
+        <ol class="logic-steps" id="logicSteps"></ol>
+      </div>
+      <div class="detail-foot">
+        <button class="replay" id="replayBtn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6V6H9.6" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          重播
+        </button>
+      </div>
+    </section>
+
+    <footer class="hud-bottom">
+      <div class="controls">
+        <button class="primary-btn" id="explodeBtn" aria-label="切换拆解视图">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 18 18"><path d="M7 2H2v5M11 2h5v5M7 16H2v-5M11 16h5v-5" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          </span>
+          <span class="btn-label" id="explodeLabel">重组</span>
+          <kbd>E</kbd>
+        </button>
+        <button class="ghost-btn" id="resetBtn" aria-label="重置视角">复位 <kbd>R</kbd></button>
+      </div>
+    </footer>
+
+    <div class="swap-screen" id="swapScreen" aria-hidden="true">
+      <div class="swap-rule"></div>
+      <span class="swap-code" id="swapCode">K–9</span>
+      <span class="swap-name" id="swapName">磁轨突击平台</span>
+      <div class="swap-rule short"></div>
+    </div>
+
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <span class="cursor-ring"></span><span class="cursor-dot"></span>
+    </div>
+
+    <div class="intro" id="intro">
+      <div class="intro-grid"></div>
+      <div class="intro-center">
+        <div class="intro-sigil">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width=".6" opacity=".4"/>
+            <circle cx="60" cy="60" r="28" stroke="currentColor" stroke-width=".8" opacity=".65"/>
+            <path d="M60 4v112M4 60h112" stroke="currentColor" stroke-width=".5" opacity=".28"/>
+            <path d="M60 30 66 54l24 6-24 6-6 24-6-24-24-6 24-6Z" stroke="currentColor" stroke-width="1"/>
+            <circle cx="60" cy="60" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <h2 class="intro-title">KESTREL <span>K–9</span></h2>
+        <p class="intro-sub">磁轨突击平台</p>
+        <div class="intro-progress"><i id="introBar"></i></div>
+        <div class="intro-log">
+          <span id="introLog">载入组件</span>
+          <span id="introPct">000</span>
+        </div>
+      </div>
+      <div class="intro-corner tl"></div><div class="intro-corner tr"></div>
+      <div class="intro-corner bl"></div><div class="intro-corner br"></div>
+      <p class="intro-class">08 MODULES</p>
+    </div>
+  </div>
+
+  <script src="app.js?v=14"></script>
+</body>
+</html>

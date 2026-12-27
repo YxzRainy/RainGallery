@@ -7,7 +7,16 @@
     <meta name="description" content="在云海之上，探访一棵古老的世界树。" />
     <title>AETHER · 天空中的世界树</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 44h18v16h12V44h18Z' fill='%232d665b'/%3E%3C/svg%3E" />
-  </head>
+  <style>html[data-rainverse="interactive"] :is(.toolbar,#immersive-exit) { right: max(56px,var(--right)) !important }</style>
+  <script>
+    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
+      const bridge = document.createElement('script')
+      bridge.dataset.ui = '.masthead, .toolbar, #immersive-exit'
+      bridge.src = '../gallery-controls.js'
+      document.head.append(bridge)
+    }
+  </script>
+</head>
   <body>
     <main id="experience" aria-label="天空中的世界树，交互式三维场景">
       <canvas id="world" tabindex="0" aria-describedby="scene-instructions" aria-label="世界树三维场景"></canvas>

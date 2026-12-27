@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1115">
+<title>HADAL 07 · 深层工业井</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e12;color:#e0e1db}body{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;left:max(22px,env(safe-area-inset-left));top:max(21px,env(safe-area-inset-top));user-select:none;pointer-events:none;text-shadow:0 1px 5px #000,0 0 12px #0009;font-variant-numeric:tabular-nums}
+.reading{display:flex;align-items:baseline;gap:8px;height:19px;font-size:11px;letter-spacing:.05em}.tag{color:#b9c1be;font-size:9px;letter-spacing:.12em;width:33px}.unit{font-size:9px;color:#b9c1be}.lamp{display:inline-block;width:5px;height:5px;margin-right:2px;background:var(--signal,#f4aa64);align-self:center;box-shadow:0 0 6px #ffac5a44}.reading+ .reading{padding-left:15px}.controls{display:flex;align-items:center;gap:7px;margin-top:6px;pointer-events:auto}button{font:inherit;color:#d6d9d6;background:rgba(10,15,17,.48);border:1px solid #c6d0ce39;height:25px;min-width:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:2px;cursor:pointer;touch-action:manipulation}button:hover,button:focus-visible{border-color:#e1dfcfb8;background:#1c2527}button:focus-visible{outline:1px solid #f4ad77;outline-offset:2px}.swatch{width:5px;height:9px;background:var(--signal,#f4aa64);transform:skewX(-15deg)}.swatch+.swatch{background:var(--cool,#80b8be)}button svg{width:12px;height:12px;fill:currentColor}
+#notice{position:fixed;left:22px;top:120px;font-size:12px;max-width:34em;line-height:1.6;padding:10px 14px;background:#10181b}#notice:empty{display:none}
+@media(max-width:650px){#hud{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}.controls{gap:8px}button{min-width:34px;height:28px}}
+canvas{cursor:grab;outline:none}canvas.dragging{cursor:grabbing}
+#reel{font-size:10px;padding:0 8px;letter-spacing:.03em}#reel[aria-pressed="true"]{border-color:#d9a46f;color:#f1c798}#pilot{font-size:10px;letter-spacing:.06em;padding:0 8px}
+#guidance{position:fixed;top:max(101px,calc(env(safe-area-inset-top) + 83px));left:max(23px,env(safe-area-inset-left));font-size:10px;letter-spacing:.03em;color:#d9ddda;line-height:1.7;text-shadow:0 1px 5px #000,0 0 9px #000;pointer-events:none;transition:opacity .6s;white-space:pre-line}#guidance.quiet{opacity:0}
+#stick{position:fixed;pointer-events:none;width:90px;height:90px;margin:-45px;border:1px solid #d5dcde63;border-radius:50%;background:#151d212b}#stick i{position:absolute;inset:31px;border-radius:50%;background:#dce5e3a8}
+#notice{top:145px}
+@media(max-width:650px){#guidance{top:max(95px,calc(env(safe-area-inset-top) + 80px));left:max(14px,env(safe-area-inset-left));font-size:9px}}
+
+</style>
+
+  <script>
+    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
+      const bridge = document.createElement('script')
+      bridge.dataset.ui = '#hud, #guidance, #stick'
+      bridge.src = '../gallery-controls.js'
+      document.head.append(bridge)
+    }
+  </script>
+</head>
+<body>
+<canvas id="view" aria-label="无限工业深渊，拖动可自由转向，WASD 飞行，Q 和 E 升降"></canvas>
+<div id="hud" aria-label="遥测与控制">
+  <div class="reading" title="探测器深度"><i class="lamp" aria-hidden="true"></i><span class="tag">DEPTH</span><span id="depth">04826.0</span><span class="unit">m</span></div>
+  <div class="reading" title="模拟辐射读数"><span class="tag">RAD</span><span id="dose">0.38</span><span class="unit">μSv/h</span></div>
+  <div class="controls">
+    <button id="motion" aria-label="暂停推进" aria-pressed="false" title="暂停推进（空格）"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="symbol" d="M4 2.5h2.6v11H4zm5.4 0H12v11H9.4z"/></svg></button>
+    <button id="palette" aria-label="切换配色" title="切换配色（C）" aria-pressed="false"><i class="swatch"></i><i class="swatch"></i></button>
+    <button id="reel" aria-label="播放 30 秒超广角预览" aria-pressed="false" title="30 秒超广角预览（P）">▶ 30 s</button>
+    <button id="pilot" title="切换手动飞行，R 回到巡航起点" aria-label="切换手动飞行" aria-pressed="false">巡航</button>
+  </div>
+</div>
+<div id="guidance" role="status"></div>
+<div id="stick" hidden><i></i></div>
+<div id="notice" role="status"></div>
+<script type="x-shader/x-vertex" id="vertex">#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  uv=p;
+  gl_Position=vec4(p*2.-1.,0.,1.);
+}
+</script>
+<script type="x-shader/x-fragment" id="world">#version 300 es
+precision highp float;
+precision highp int;
+in vec2 uv;
+#ifdef TILE_PASS
+layout(location=0) out vec4 outColor;
+layout(location=1) out vec4 fogTile;
+uniform float coneSlope;
+#else
+out vec4 outColor;
+uniform highp sampler2D tileDepth, tileLight;
+#ifdef EDGE_PASS
+uniform highp sampler2D primaryFrame;
+#endif
+#endif
+uniform vec2 resolution, look, sampleShift;
+uniform vec3 eye;
+uniform vec2 optics;
+uniform float time, theme;
+const float PI=3.14159265;
+const float FAR=710.;
+float sat(float v){return clamp(v,0.,1.);}
+float rep(float v,float period){return mod(v+.5*period,period)-.5*period;}
+vec2 joinD(vec2 a,vec2 b){return a.x<b.x?a:b;}
+float sdBox(vec3 p,vec3 b){
+  vec3 q=abs(p)-b;
+  return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);
+}
+float bevelBox(vec3 p,vec3 b,float r){
+  return sdBox(p,b-r)-r;
+}
+float capped(float radiusDistance,float capDistance){
+  vec2 d=vec2(radiusDistance,capDistance);
+  return min(max(d.x,d.y),0.)+length(max(d,0.));
+}
+float hash(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);
+}
+float noise2(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+vec3 hot(){return mix(vec3(1.,.265,.048),vec3(.24,.83,1.),theme);}
+vec3 cold(){return mix(vec3(.26,.62,.81),vec3(.85,.45,.24),theme);}
+
+// A box fold, axis sorting, and ternary dilation carve recursively nested
+// Menger voids. Only evaluate inside the bounding slab's neighbourhood.
+float girderFold(vec3 p,vec3 halfSize){
+  float d=sdBox(p,halfSize);
+  if(d>1.15)return d;
+  vec3 q=p/halfSize;
+  float scale=1.;
+  for(int i=0;i<3;i++){
+    q=abs(q);
+    if(q.x<q.y)q.xy=q.yx;
+    if(q.x<q.z)q.xz=q.zx;
+    if(q.y<q.z)q.yz=q.zy;
+    // The middle coordinate is the distance to the cross-shaped aperture.
+    float cut=(1./3.-q.y)*min(halfSize.x,min(halfSize.y,halfSize.z))/scale;
+    d=max(d,cut);
+    q=q*3.-2.;
+    if(q.z < -1.)q.z+=2.;
+    scale*=3.;
+  }
+  return d;
+}
+
+vec3 engineSpace(vec3 p){
+  return vec3(p.x-14.,rep(p.y+38.,192.)-38.,rep(p.z-26.,288.));
+}
+float ann(vec2 ry,float radius,float thickness,float level,float height){
+  return capped(abs(ry.x-radius)-thickness,abs(ry.y-level)-height);
+}
+float round2(vec2 p,vec2 b,float radius){
+  vec2 d=abs(p)-b+radius;
+  return length(max(d,0.))+min(max(d.x,d.y),0.)-radius;
+}
+vec2 sector(float r,float angle,float count){
+  float a=rep(angle,2.*PI/count);
+  return r*vec2(cos(a),sin(a));
+}
+float link3(vec3 p,vec3 a,vec3 b,float radius){
+  vec3 d=b-a;
+  return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.))-radius;
+}
+#define ADD(D,M) hit=joinD(hit,vec2((D),(M)))
+// Crown of a suspended forge. Rings and jaw profiles are expressed in the
+// radial section. Each piece has thickness on the underside as well.
+vec2 engine(vec3 q){
+  float r=length(q.xz);
+  vec2 ry=vec2(r,q.y);
+  float casing=capped(r-26.2,abs(q.y+28.)-42.);
+  // Suspension cables continue through the open span above the crown.
+  vec2 wires=abs(mat2(.9523336,-.3050586,.3050586,.9523336)*q.xz);
+  float cable=length(vec2(max(wires.x,wires.y)-22.6,min(wires.x,wires.y)))-.22;
+  vec2 hit=vec2(cable,4.);
+  if(casing>2.)return joinD(hit,vec2(casing,1.));
+  float theta=atan(q.z,q.x);
+  float shell=ann(ry,15.7,3.65,-6.,10.);
+  shell=max(shell,(r-.48*q.y-21.25)*.90);
+  ADD(shell,2.);
+  // Deep concentric terraces surround a clear central bore.
+  ADD(ann(ry,20.35,3.45,2.5,1.28),3.);
+  ADD(ann(ry,19.65,3.08,6.35,1.12),4.);
+  ADD(ann(ry,13.14,2.15,4.9,.86),5.);
+  ADD(ann(ry,10.1,1.00,3.36,.72),3.);
+  ADD(ann(ry,8.93,.34,.66,2.05),4.);
+  ADD(ann(ry,8.47,.16,-.25,1.22),7.);
+  ADD(ann(ry,19.99,1.25,4.46,.44),7.);
+  ADD(ann(ry,14.88,.19,5.94,.12),7.);
+  vec2 vane=sector(r,theta+q.y*.023-time*.105,22.);
+  float wedge=bevelBox(vec3(vane.x-11.60,q.y-5.25,vane.y),vec3(2.03,.50,.55),.15);
+  ADD(wedge,5.);
+  vec2 jaw=sector(r,theta,24.);
+  vec3 tooth=vec3(jaw.x-20.4,q.y-7.32,jaw.y);
+  float d=bevelBox(tooth,vec3(3.10,2.17,1.00),.28);
+  d=max(d,(tooth.y-.48*tooth.x-2.34)*.9);
+  ADD(d,6.);
+  // Machined keeper plates, radial screw heads and a recessed alloy collar.
+  vec3 keeper=vec3(jaw.x-21.30,q.y-9.32,jaw.y);
+  ADD(bevelBox(keeper,vec3(1.10,.22,.75),.10),4.);
+  float screw=length(vec2(abs(keeper.x)-.69,abs(keeper.z)-.44));
+  ADD(capped(screw-.14,abs(keeper.y-.23)-.10),5.);
+  ADD(ann(ry,18.35,.26,-3.15,.14),9.);
+  // Service ring, its real stanchions, lamps and thread-like 1 m rail.
+  ADD(ann(ry,23.72,1.43,1.28,.20),1.);
+  ADD(ann(ry,24.98,.066,2.57,.064),4.);
+  vec2 post=sector(r,theta,72.);
+  ADD(capped(length(post-vec2(24.98,0.))-.078,abs(q.y-1.90)-.63),4.);
+  vec2 flag=sector(r,theta,12.);
+  ADD(bevelBox(vec3(flag.x-24.42,q.y-2.15,flag.y),vec3(.43,.54,.39),.10),3.);
+  ADD(capped(length(flag-vec2(24.42,0.))-.27,abs(q.y-2.80)-.15),12.);
+  // Paired oil returns, pipe couplers and swaged necks on each housing sector.
+  vec2 pipe=sector(r,theta+.112,12.);
+  vec2 yz=vec2(pipe.y,q.y+3.1);
+  vec2 elbow=abs(yz)-vec2(.33,3.25);
+  float elbowPath=length(max(elbow,0.))+min(max(elbow.x,elbow.y),0.)-.88;
+  ADD(length(vec2(pipe.x-19.55,elbowPath))-.235,5.);
+  float pair=length(vec2(pipe.x-19.55,abs(pipe.y)-1.21));
+  ADD(max(pair-.325,abs(abs(q.y+3.10)-2.33)-.18),6.);
+  // Exposed ribs carry thrust to the tapered lower pressure vessel.
+  vec2 shoe=sector(r,theta-.16,12.);
+  vec3 foot=vec3(shoe.x-16.75,q.y+10.1,shoe.y);
+  float gusset=bevelBox(foot,vec3(2.30,6.55,.64),.18);
+  gusset=max(gusset,(foot.x-.44*foot.y-1.15)*.91);
+  ADD(gusset,3.);
+  ADD(ann(ry,11.05,.68,-38.5,.46),5.);
+  ADD(ann(ry,11.05,.68,-40.0,.46),5.);
+  // Eight hydraulic assemblies link the cast housing to the travelling platen.
+  vec2 ram=sector(r,theta-PI/8.,8.);
+  float rod=length(ram-vec2(14.55,0.));
+  float platen=-25.5+3.8*sin(time*.41);
+  ADD(capped(rod-1.57,abs(q.y+13.)-6.2),4.);
+  ADD(capped(rod-1.86,abs(q.y+18.7)-.68),6.);
+  ADD(capped(rod-.87,abs(q.y-(-18.+platen)*.5)-(-18.-platen)*.5-.2),5.);
+  ADD(ann(ry,12.1,4.5,platen,1.55),3.);
+  ADD(ann(ry,16.24,.36,platen+.10,.18),7.);
+  ADD(ann(ry,8.93,1.80,-31.,15.1),2.);
+  ADD(ann(ry,10.0,1.65,-43.5,2.1),6.);
+  ADD(ann(ry,6.47,2.02,-52.4,8.2),4.);
+  ADD(ann(ry,4.15,1.35,-60.7,5.8),3.);
+  ADD(ann(ry,3.02,.22,-66.5,.35),7.);
+  // Deep liner and its lower electrode, visible when looking down the mouth.
+  ADD(ann(ry,6.9,.35,-9.4,6.4),3.);
+  ADD(capped(r-7.3,abs(q.y+14.9)-.27),8.);
+  return hit;
+}
+// Cast buttresses, flanged risers, recessed technical galleries and Menger
+// bays run along the outer city walls. Their modular periods differ.
+vec2 cityWall(vec3 p){
+  float side=sign(p.x);
+  vec3 a=vec3(abs(p.x),p.y+(side>0.?11.:0.),p.z+(side>0.?24.:0.));
+  if(a.x<65.)return vec2(66.-a.x,2.);
+  float z=rep(a.z,48.), y=rep(a.y,48.);
+  vec2 hit=vec2(99.-a.x,2.);
+  ADD(bevelBox(vec3(a.x-97.,y,rep(a.z-7.,16.)),vec3(4.4,22.9,7.75),.60),2.);
+  vec3 pier=vec3(a.x-84.,rep(a.y,96.),z);
+  float pillar=sdBox(vec3(pier.x,0.,z),vec3(7.4,1.,7.8));
+  pillar=max(pillar,(-pier.x+.47*abs(z)-8.5)*.90);
+  ADD(pillar,2.);
+  float arch=bevelBox(pier-vec3(-3.3,-19.,0.),vec3(9.9,14.,10.5),.72);
+  arch=max(arch,(-pier.x*.74-pier.y-27.)*.78);
+  ADD(arch,6.);
+  ADD(girderFold(vec3(a.x-91.6,rep(a.y+5.,24.),rep(a.z-22.,48.)),vec3(3.3,11.65,10.35)),1.);
+  float mainR=length(vec2(a.x-81.,rep(a.z-17.,4.14)));
+  float zone=abs(rep(a.z-20.,48.))-6.9;
+  ADD(max(mainR-1.50,zone),4.);
+  ADD(max(max(mainR-1.79,abs(rep(a.y,7.8))-.27),zone),5.);
+  ADD(capped(length(vec2(a.x-74.0,y+7.0))-1.45,-1.),4.);
+  ADD(max(length(vec2(a.x-74.,y+7.))-1.71,abs(rep(a.z,6.))-.23),3.);
+  float ledge=sdBox(vec3(a.x-84.,y+10.1,0.),vec3(11.0,.70,1.));
+  ADD(ledge,1.);
+  ADD(length(vec2(a.x-73.20,y+8.03))-.10,4.);
+  ADD(sdBox(vec3(a.x-73.2,y+8.78,rep(a.z,3.)),vec3(.10,.76,.09)),4.);
+  vec3 face=vec3(a.x-76.37,rep(a.y-4.,24.),z);
+  ADD(bevelBox(face,vec3(.40,7.4,5.1),.32),6.);
+  return hit;
+}
+// Warren truss rail viaduct, with a 4-car circulating freight convoy.
+vec2 viaduct(vec3 p){
+  vec3 q=vec3(p.x,rep(p.y-6.5,96.),rep(p.z-92.,144.));
+  float edge=abs(q.z)-2.3;
+  float box=sdBox(vec3(0.,q.y,q.z),vec3(1.,7.5,3.2));
+  if(box>1.5)return vec2(box,1.);
+  vec2 hit=vec2(sdBox(vec3(0.,q.y+.22,q.z),vec3(1.,.48,2.82)),1.);
+  float base=max(abs(edge)-.21,abs(q.y+5.9)-.29);
+  float brace=abs(abs(rep(q.x,12.))*.88-(q.y+5.83))*.75-.23;
+  ADD(min(base,max(max(abs(edge)-.22,brace),abs(q.y+3.2)-2.74)),1.);
+  ADD(max(abs(edge)-.095,abs(q.y-1.14)-.08),4.);
+  ADD(sdBox(vec3(rep(q.x,3.0),q.y-.60,edge),vec3(.08,.60,.08)),4.);
+  // Convoys enter and leave the side tunnels continuously.
+  float trainX=rep(p.x-time*5.3+15.,176.);
+  float cars=max(abs(trainX)-21.7,abs(rep(trainX,11.)) -5.22);
+  float car=round2(vec2(q.z,q.y-2.15),vec2(1.63,1.75),.43);
+  ADD(max(cars,car),14.);
+  ADD(max(cars+.65,sdBox(vec3(0.,q.y-2.7,abs(q.z)-1.62),vec3(1.,.36,.055))),15.);
+  return hit;
+}
+// Two independent piers with counterweights and plumb suspension cables.
+vec2 tower(vec3 p){
+  vec3 q=vec3(p.x+28.,rep(p.y+7.,96.),rep(p.z-51.,144.));
+  float outer=round2(q.xz,vec2(7.0,6.6),1.0);
+  if(outer>2.)return vec2(outer,2.);
+  float shaft=round2(q.xz,vec2(3.3,3.9),.65);
+  vec2 hit=vec2(shaft,2.);
+  ADD(bevelBox(q-vec3(0.,3.,0.),vec3(5.68,6.4,5.31),.68),6.);
+  ADD(bevelBox(q-vec3(0.,-2.95,0.),vec3(6.36,.64,5.90),.23),4.);
+  float cyl=length(vec2(abs(q.x)-3.42,q.z-2.85));
+  ADD(cyl-.81,4.);
+  ADD(max(cyl-1.05,abs(rep(q.y,5.7))-.17),5.);
+  float beacons=sdBox(vec3(q.x+3.18,rep(q.y+4.5,2.12),q.z+5.30),vec3(.74,.14,.065));
+  ADD(max(beacons,abs(q.y-2.9)-3.35),9.);
+  return hit;
+}
+// The lift is rigid; hoist cables, guide rails and lamp travel in world space.
+vec2 hoist(vec3 p){
+  vec3 q=vec3(p.x+24.,rep(p.y-(12.+time*2.30),96.),rep(p.z-41.5,144.));
+  float cable=length(vec2(abs(q.x)-1.73,q.z))-.085;
+  vec2 hit=vec2(cable,4.);
+  float bound=sdBox(q,vec3(3.05,3.95,2.17));
+  if(bound>1.2)return joinD(hit,vec2(bound,3.));
+  ADD(bevelBox(q,vec3(2.70,2.94,1.81),.37),14.);
+  ADD(sdBox(vec3(q.x,q.y-.51,abs(q.z)-1.78),vec3(2.19,.55,.11)),15.);
+  ADD(sdBox(vec3(rep(q.x,1.27),q.y-.45,abs(q.z)-1.87),vec3(.09,.7,.095)),3.);
+  ADD(bevelBox(vec3(q.x,abs(q.y)-2.83,q.z),vec3(2.97,.30,2.11),.12),4.);
+  ADD(capped(length(q.xz)-.36,abs(q.y-3.43)-.30),12.);
+  return hit;
+}
+// Foreground observation deck, cast underside brackets and hand-height rail.
+vec2 balcony(vec3 p){
+  vec3 q=vec3(p.x+61.6,rep(p.y-27.5,96.),rep(p.z+53.0,144.));
+  float bound=sdBox(q,vec3(21.,6.,7.6));
+  if(bound>1.2)return vec2(bound,1.);
+  vec2 hit=vec2(bevelBox(q,vec3(20.82,.46,7.15),.15),16.);
+
+  float outline=abs(round2(q.xz,vec2(20.55,6.90),.36));
+  ADD(length(vec2(outline,q.y-1.57))-.085,6.);
+  ADD(length(vec2(outline,q.y-1.03))-.057,4.);
+  float posts=min(max(abs(abs(q.x)-20.55),abs(rep(q.z,2.3))),max(abs(abs(q.z)-6.90),abs(rep(q.x,2.49))));
+  ADD(max(max(posts-.084,abs(q.y-.98)-.56),sdBox(q,vec3(20.65,3.,7.0))),4.);
+  vec3 t=vec3(q.x-10.5,q.y+2.2,abs(q.z)-5.4);
+  float bracket=max(sdBox(t,vec3(10.25,3.0,.33)),(-t.y+.24*t.x-1.1)*.97);
+  ADD(bracket,3.);
+  return hit;
+}
+// A tapered outrigger carries the crown load to the east cliff.
+vec2 outrigger(vec3 p){
+  vec3 q=engineSpace(p);
+  float bx=abs(q.x-48.)-25.;
+  float plane=q.z-(q.x-23.)*.20;
+  float level=q.y-(q.x-23.)*.10;
+  float bound=max(bx,round2(vec2(plane,level),vec2(3.3,5.2),.2))*.95;
+  if(bound>1.2)return vec2(bound,1.);
+  float edge=abs(plane)-2.71;
+  vec2 hit=vec2(max(bx,max(abs(plane)-3.12,abs(level-1.)-.72))*.95,2.);
+  ADD(max(bx,max(abs(edge)-.32,abs(level+4.4)-.38))*.95,3.);
+  float diag=abs(abs(rep(q.x,10.))*.96-(level+4.34))*.71-.35;
+  ADD(max(bx,max(max(abs(edge)-.31,diag),abs(level+2.)-2.52))*.93,1.);
+  return hit;
+}
+// A human-sized inspection crew stands inside the deck rail. Helmet, coat
+// and bent limbs remain visible in silhouette against lower service lights.
+vec2 crew(vec3 p){
+  vec3 q=vec3(p.x+44.0,rep(p.y-27.96,96.),rep(p.z+48.2,144.));
+  float b=sdBox(q-vec3(0,.90,0),vec3(.52,1.0,.43));
+  if(b>.67)return vec2(b,3.);
+  vec2 hit=vec2(link3(q,vec3(-.13,.12,.06),vec3(-.10,.86,.0),.085),3.);
+  ADD(link3(q,vec3(.16,.10,-.07),vec3(.10,.87,.0),.092),3.);
+  ADD(link3(q,vec3(0,.83,0),vec3(.015,1.31,.018),.215),17.);
+  ADD(link3(q,vec3(-.18,1.28,.03),vec3(-.32,.87,.10),.075),3.);
+  ADD(link3(q,vec3(.19,1.27,.02),vec3(.31,1.08,.19),.078),3.);
+  ADD(length(q-vec3(.0,1.56,.02))-.145,3.);
+  ADD(capped(length(q.xz-vec2(.0,.02))-.182,abs(q.y-1.66)-.05),6.);
+  return hit;
+}
+// A maintenance tug circles the shaft, with separated nacelles and white
+// forward lamps. Its beams use exactly the same moving coordinate frame.
+vec3 tugSpace(vec3 p){
+  float phase=time*.093-.42;
+  vec3 q=engineSpace(p);
+  q.xz-=vec2(1.,-4.)+vec2(35.*sin(phase),-32.*cos(phase));
+  q.y-=17.8+2.7*sin(phase*2.);
+  vec2 nose=normalize(vec2(35.*cos(phase),32.*sin(phase)));
+  return vec3(dot(q.xz,vec2(nose.y,-nose.x)),q.y,dot(q.xz,nose));
+}
+vec2 tug(vec3 p){
+  vec3 q=tugSpace(p);float b=sdBox(q,vec3(2.95,1.65,3.76));
+  if(b>1.)return vec2(b,3.);
+  float fuselage=bevelBox(q,vec3(1.29,.91,2.72),.48);
+  fuselage=max(fuselage,(q.y+.54*q.z-1.48)*.88);
+  vec2 hit=vec2(fuselage,14.);
+  ADD(bevelBox(q-vec3(0,.90,.15),vec3(.90,.44,1.09),.24),3.);
+  ADD(bevelBox(q-vec3(0,1.04,1.12),vec3(.70,.14,.12),.065),9.);
+  vec3 wing=vec3(abs(q.x)-2.06,q.y+.11,q.z);
+  ADD(capped(length(wing.xy)-.67,abs(wing.z)-1.92),4.);
+  ADD(capped(length(wing.xy)-.44,abs(q.z-1.93)-.07),9.);
+  ADD(capped(length(wing.xy)-.42,abs(q.z+1.93)-.07),7.);
+  ADD(sdBox(q-vec3(0,-.16,0),vec3(2.35,.18,.81)),2.);
+  return hit;
+}
+// Deep caisson galleries encircle the open excavation. Each arc has a
+// three-dimensional triangulated web with a clear gap down the middle.
+vec2 lowerGallery(vec3 p){
+  vec3 q=engineSpace(p);
+  float level=rep(p.y+48.,96.);
+  float radius=length(q.xz);
+  float rad=radius-44.;
+  float limit=length(vec2(max(abs(rad)-3.35,0.),max(abs(level)-5.15,0.)));
+  // Opposed cantilevers pass the gallery load into the two cliff faces.
+  float spanLimit=abs(abs(q.x)-71.)-33.8;
+  float transverse=abs(q.z-.57*q.x)-1.75;
+  float support=max(spanLimit,max(transverse,abs(level-.48)-.58))*.86;
+  float legs=max(spanLimit,max(abs(transverse)-.32,
+      abs(level+3.25+.055*(abs(q.x)-41.))-.33))*.85;
+  vec2 anchor=vec2(min(support,legs),3.);
+  if(limit>2.)return joinD(anchor,vec2(limit,1.));
+  float a=atan(q.z,q.x);
+  float cuts=(.26-abs(sin(a+.23)))*42.;
+  vec2 hit=vec2(max(cuts,ann(vec2(radius,level),44.,2.85,1.12,.48)),2.);
+  float chord=max(abs(abs(rad)-2.57)-.28,abs(level+3.55)-.30);
+  vec2 sect=sector(radius,a,36.);
+  float diag=abs(abs(sect.y)*1.22-(level+3.53))*.63-.225;
+  float web=max(abs(abs(rad)-2.57)-.24,max(diag,abs(level+1.48)-2.04));
+  ADD(max(cuts,min(chord,web)),1.);
+  ADD(max(cuts,ann(vec2(radius,level),46.55,.078,2.68,.075)),4.);
+  vec2 upr=sector(radius,a,96.);
+  ADD(max(cuts,sdBox(vec3(upr.x-46.55,level-2.12,upr.y),vec3(.09,.62,.085))),4.);
+  vec2 marker=sector(radius,a,32.);
+  ADD(max(cuts,bevelBox(vec3(marker.x-41.18,level-1.13,marker.y),vec3(.12,.15,.76),.07)),9.);
+  return joinD(hit,anchor);
+}
+vec2 scene(vec3 p){
+  vec2 hit=cityWall(p);
+  hit=joinD(hit,engine(engineSpace(p)));
+  hit=joinD(hit,viaduct(p));
+  hit=joinD(hit,tower(p));
+  hit=joinD(hit,lowerGallery(p));
+  hit=joinD(hit,hoist(p));
+  hit=joinD(hit,balcony(p));
+  hit=joinD(hit,crew(p));
+  hit=joinD(hit,tug(p));
+  hit=joinD(hit,outrigger(p));
+  return hit;
+}
+int localGroups(vec3 p,float reach){
+  vec3 q=engineSpace(p);
+  int m=0;
+  if(abs(p.x)+reach>64.)m|=1;
+  if(length(q.xz)-27.<reach)m|=2;
+  if(max(abs(rep(p.y-6.5,96.))-8.,abs(rep(p.z-92.,144.))-3.3)<reach)m|=4;
+  if(max(abs(p.x+28.)-7.,abs(rep(p.z-51.,144.))-7.)<reach)m|=8;
+  if(abs(rep(p.y+48.,96.))-9.<reach)m|=16;
+  if(max(abs(p.x+24.)-3.4,abs(rep(p.z-41.5,144.))-2.4)<reach)m|=32;
+  if(max(abs(p.x+61.6)-21.3,max(abs(rep(p.z+53.,144.))-7.8,abs(rep(p.y-27.5,96.))-6.4))<reach)m|=64;
+  if(max(abs(p.x+44.)-.7,max(abs(rep(p.z+48.2,144.))-.7,abs(rep(p.y-28.85,96.))-1.2))<reach)m|=128;
+  if(length(tugSpace(p))-5.5<reach)m|=256;
+  if(max(abs(q.x-48.)-26.,abs(q.y)-12.)<reach)m|=512;
+  return m;
+}
+float localDistance(vec3 p,int mask){
+  float d=FAR;
+  if((mask&1)!=0)d=min(d,cityWall(p).x);
+  if((mask&2)!=0)d=min(d,engine(engineSpace(p)).x);
+  if((mask&4)!=0)d=min(d,viaduct(p).x);
+  if((mask&8)!=0)d=min(d,tower(p).x);
+  if((mask&16)!=0)d=min(d,lowerGallery(p).x);
+  if((mask&32)!=0)d=min(d,hoist(p).x);
+  if((mask&64)!=0)d=min(d,balcony(p).x);
+  if((mask&128)!=0)d=min(d,crew(p).x);
+  if((mask&256)!=0)d=min(d,tug(p).x);
+  if((mask&512)!=0)d=min(d,outrigger(p).x);
+  return d;
+}
+vec3 normalAt(vec3 p,float e){
+  int mask=localGroups(p,1.2);
+  vec2 k=vec2(1.,-1.);
+  return normalize(k.xyy*localDistance(p+k.xyy*e,mask)+k.yyx*localDistance(p+k.yyx*e,mask)+
+                   k.yxy*localDistance(p+k.yxy*e,mask)+k.xxx*localDistance(p+k.xxx*e,mask));
+}
+float ambientOcclusion(vec3 p,vec3 n,float steps){
+  int mask=localGroups(p,12.);
+  float oc=0.,weight=1.;
+  for(int i=0;i<5;i++){
+    float h=.25*exp2(float(i)*1.10);
+    oc+=max(0.,h-localDistance(p+n*h,mask))*weight/h;
+    weight*=.62;
+  }
+  return clamp(exp(-1.22*oc)*(1.-.15*smoothstep(35.,102.,steps)),.10,1.);
+}
+float shadow(vec3 p,vec3 l){
+  int mask=localGroups(p,48.);
+  float t=.11,shade=1.;
+  for(int i=0;i<15;i++){
+    float h=localDistance(p+l*t,mask);
+    shade=min(shade,7.*h/t);
+    if(h<.015 || t>38.)break;
+    t+=clamp(h,.18,4.6);
+  }
+  return .09+.91*sat(shade);
+}
+float lineSeg(vec2 p,vec2 a,vec2 b,float w){
+  vec2 d=b-a;
+  return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.))-w;
+}
+float stencil07(vec2 p,float aa){
+  vec2 o=p-vec2(-.49,0.);
+  float zero=abs(sdBox(vec3(o,0),vec3(.32,.53,2.)))-.075;
+  zero=max(zero,.040-abs(o.y-.075));
+  float seven=min(lineSeg(p,vec2(.12,.52),vec2(.83,.52),.076),
+                  lineSeg(p,vec2(.81,.48),vec2(.34,-.54),.080));
+  seven=max(seven,.035-abs(p.y-.22));
+  return 1.-smoothstep(-aa,aa,min(zero,seven));
+}
+vec3 shade(vec3 p,vec3 n,vec3 v,float id,float t,float steps,float eps){
+  vec3 an=abs(n);vec2 st=an.y>max(an.x,an.z)?p.xz:(an.x>an.z?p.zy:p.xy);
+  vec3 q=engineSpace(p);float r=length(q.xz);
+  float polar=atan(q.z,q.x);
+  bool engineMetal=abs(q.y+26.)<43.&&r<26.;
+  bool radialWall=engineMetal&&abs(n.y)<.70;
+  if(radialWall)st=vec2(polar*max(r,5.),p.y);
+  float footprint=clamp(t/resolution.y/(.33+.84*abs(dot(n,v))),.005,1.10);
+  // Offset courses avoid a square-grid texture on the cast metal.
+  vec2 spacing=vec2(3.7,2.42);
+  if(id==2.||id==6.)spacing=vec2(5.8,3.60);
+  if(id==4.||id==5.)spacing=vec2(3.35,2.3);
+  vec2 tile=st;tile.x+=mod(floor(tile.y/spacing.y),2.)*.33*spacing.x;
+  vec2 cell=floor(tile/spacing),f=fract(tile/spacing);
+  vec2 rim=min(f,1.-f)*spacing;
+  float lip=min(rim.x,rim.y),seed=hash(cell+vec2(17.,64.));
+  float crease=1.-smoothstep(.014,.014+footprint,lip);
+  float raised=1.-smoothstep(0.,.033+footprint,abs(lip-.076));
+  float bolt=1.-smoothstep(.035,.056+footprint,length(rim-.18));
+  float patina=noise2(st*vec2(.34,.095))*.60+noise2(st*.89)*.27+noise2(st*3.91)*.13;
+  float streak=noise2(st*vec2(4.1,.24));
+  float gr=mix(noise2(st*vec2(26.,11.)),.5,smoothstep(.023,.145,footprint));
+  float plated=(id==1.||id==11.)?.36:1.;
+  vec3 base=vec3(.17,.195,.206);
+  if(id==2.)base=vec3(.28,.27,.245);
+  if(id==3.)base=vec3(.128,.135,.135);
+  if(id==4.)base=vec3(.30,.327,.322);
+  if(id==5.)base=vec3(.43,.44,.425);
+  if(id==6.)base=vec3(.44,.333,.205);
+  if(id==14.)base=vec3(.53,.32,.10);
+  if(id==17.)base=vec3(.88,.51,.09);
+  if(id==16.)base=vec3(.24,.25,.237);
+  base*=mix(.45,1.48,patina)*(.84+.24*seed)*(.86+.22*gr);
+  base*=mix(vec3(1.),vec3(.71,.57,.46),smoothstep(.40,.76,streak)*.55);
+  base*=1.-crease*plated*.58;
+  base+=raised*plated*vec3(.095,.095,.087)*(.50+.50*seed);
+  base*=1.-bolt*.73*plated;
+  if(id==6. && engineMetal){
+    float stripe=step(.48,fract((polar*r+q.y*.55)*.79));
+    float mask=smoothstep(7.55,7.75,q.y)*(1.-smoothstep(8.47,8.65,q.y));
+    base=mix(base,mix(vec3(.062,.063,.056),vec3(.69,.43,.104),stripe),mask*.87);
+  }
+  if(id==2.&&radialWall&&q.y < -21.){
+    vec2 label=vec2(-rep(polar+2.16,2.*PI/3.)*r,q.y+33.7);
+    float marking=stencil07(label/2.7,footprint/2.7);
+    float baseline=(1.-smoothstep(.045,.075+footprint,abs(label.y+2.04)))*step(abs(label.x),2.36);
+    float chip=smoothstep(.19,.49,.66*streak+.34*patina);
+    base=mix(base,vec3(.72,.72,.56),max(marking,baseline)*chip);
+  }
+  if(id==16.&&n.y>.70){
+    vec3 b=vec3(p.x+61.6,rep(p.y-27.5,96.),rep(p.z+53.,144.));
+    float border=abs(round2(b.xz,vec2(20.3,6.55),.35));
+    float stripe=step(.54,fract((p.z+p.x)*.95));
+    float warning=(1.-smoothstep(.40,.48+footprint,border));
+    base=mix(base,mix(vec3(.070),vec3(.81,.50,.13),stripe),warning*.90);
+    float tread=abs(rep(st.x+st.y,.30))+1.7*abs(rep(st.x-st.y,.47));
+    base+=vec3(.044)*(1.-smoothstep(.034,.07+footprint,tread))*(1.-smoothstep(.06,.19,footprint));
+  }
+  float toolFinish=(id==4.||id==5.)?1.:.22;
+  float cutLines=sin(st.y*51.+1.8*sin(st.x*.35))*(1.-smoothstep(.020,.13,footprint));
+  base*=1.+.066*toolFinish*cutLines;
+  float panelGroove=(1.-smoothstep(.025,.086+footprint,abs(lip-.12)))*plated;
+  base+=vec3(.045,.049,.050)*panelGroove;
+  float ao=ambientOcclusion(p,n,steps);
+  vec3 key=normalize(vec3(-.46,.83,.31));
+  float lam=max(0.,dot(n,key));
+  float sh=lam>.018?shadow(p+n*eps*2.3,key):.1;
+  vec3 keyColor=mix(vec3(1.17,1.00,.78),vec3(.79,1.02,1.18),theme);
+  vec3 reflection=reflect(-v,n);
+  float fres=pow(1.-sat(dot(n,v)),3.9);
+  float machined=(id==4.||id==5.)?1.:.19;
+  float strip=exp(-abs(dot(reflection,normalize(vec3(.47,-.31,.83)))-.17)*mix(12.,37.,machined));
+  float broad=pow(sat(reflection.y*.68+.47),3.);
+  vec3 ambient=vec3(.032,.053,.070)+cold()*(.067+.111*sat(n.y*.5+.5));
+  vec3 diffuse=ambient+keyColor*(lam*sh*1.34);
+  diffuse+=hot()*.12*max(0.,dot(n,normalize(vec3(.28,-.65,.70))));
+  // Light leaking from the two recessed induction slots.
+  vec2 circle=q.xz/max(.001,r);
+  vec3 delta=vec3(circle.x*20.-q.x,4.46-q.y,circle.y*20.-q.z);
+  float spill=1./(1.+dot(delta,delta)*.032);
+  vec3 l=normalize(delta+vec3(.001));
+  diffuse+=hot()*spill*(.19+1.9*max(dot(l,n),0.));
+  vec3 spec=(cold()*(.10*broad+.21*strip)+keyColor*.55*pow(sat(dot(reflect(-key,n),v)),mix(22.,85.,machined))*sh)*(.45+1.8*fres)*(.40+machined);
+  vec3 rgb=(base*diffuse+spec)*ao;
+  // Human-scale apertures: uneven occupied floors and clusters of office lights.
+  if((id==2.||id==6.)&&abs(n.y)<.4 && !engineMetal){
+    vec2 grid=vec2(st.x*.85+.18*mod(floor(st.y/2.97),2.),st.y/2.97);
+    vec2 w=abs(fract(grid)-.5);
+    float lit=hash(floor(grid)+2.);
+    float bay=hash(floor(grid/vec2(8.,2.))+19.);
+    vec2 aa=max(vec2(.050,.045),footprint*vec2(.425,.169));
+    vec2 aperture=1.-smoothstep(vec2(.32,.11)-aa,vec2(.32,.11)+aa,w);
+    float windows=aperture.x*aperture.y*step(.32,lit)*smoothstep(.65,.83,bay);
+    rgb+=mix(hot()*.83,cold()*.56,step(.82,lit))*windows;
+  }
+  if(id==7.)rgb+=hot()*(4.5+.65*sin(time*1.1+polar*3.));
+  if(id==8.)rgb+=hot()*(2.6+1.4*noise2(q.xz*.36+vec2(time*.3,0)));
+  if(id==9.)rgb+=cold()*2.0;
+  if(id==12.)rgb+=vec3(2.7,.24,.037)*(.24+.76*smoothstep(.81,.98,sin(time*2.2+p.x*.14)));
+  if(id==15.)rgb+=mix(vec3(1.55,.81,.28),vec3(.48,1.05,1.21),theme)*(.42+.58*step(.16,fract(st.x*.78)));
+  return rgb;
+}
+vec3 fogColor(vec3 rd){
+  float top=smoothstep(-.48,.30,rd.y);
+  float halo=pow(sat(dot(rd,normalize(vec3(-.30,.32,.90)))*.5+.5),10.);
+  vec3 bottom=mix(vec3(.013,.023,.035),vec3(.025,.055,.079),theme);
+  vec3 high=mix(vec3(.065,.116,.148),vec3(.14,.20,.235),theme);
+  return mix(bottom,high,top)+mix(vec3(.35,.205,.091),vec3(.113,.202,.22),theme)*halo*top;
+}
+vec3 scatter(vec3 p){
+  vec3 q=engineSpace(p);float r=length(q.xz);
+  vec2 ring=vec2(r-20.,q.y-4.65);
+  float glow=.088*exp(-length(ring)*.40);
+  float electrode=.040*exp(-r*.21-abs(q.y-1.)*.056);
+  float heat=.5+.5*sin(q.y*.23-time*.72+sin(q.x*.28+q.z*.21)*1.9);
+  float steam=.0028*exp(-r*.084-abs(q.y-14.)*.055)*(.14+.86*heat);
+  // Broken shafts of overhead light catch dust from the transfer galleries.
+  float slot=rep(p.x+.52*p.y-.12*p.z-12.,56.);
+  float shafts=.0028*exp(-slot*slot*.048)*smoothstep(-35.,39.,p.y)*(.67+.33*sin(p.z*.072+p.y*.06));
+  // Intermittent purging at two pressure relief valves on the upper deck.
+  // This density is sampled in world space, clipped by the first solid hit.
+  float lift=q.y-7.5;
+  float vapour=0.;
+  if(lift>0. && lift<31. && r<37.){
+    vec2 plume=q.xz-vec2(-16.2,8.4)-vec2(.21,-.10)*lift;
+    plume+=vec2(sin(lift*.24-time*.84),cos(lift*.21-time*.59))*(.35+.055*lift);
+    float width=1.22+.164*lift;
+    float billow=.56+.44*sin(lift*.88-time*2.3+1.6*sin(plume.x*.53+plume.y*.21));
+    float pulse=.55+.45*cos(time*.39);
+    vapour=.065*exp(-dot(plume,plume)/(width*width))*exp(-lift*.067)*billow*pulse;
+  }
+  float fissure=.0048*exp(-abs(q.y+68.)*.04-r*.065);
+  vec3 vessel=tugSpace(p);
+  float flight=max(0.,vessel.z-2.);
+  vec2 rays=vec2(abs(vessel.x)-2.06,vessel.y+.11+flight*.04);
+  float width=.44+.155*flight;
+  float headlamps=.055*exp(-dot(rays,rays)/(width*width)-flight*.16)*smoothstep(1.9,2.9,vessel.z);
+  float lower=rep(p.y+48.,96.);
+  float underGlow=.006*exp(-abs(lower)*.082-abs(r-43.)*.11);
+  return mix(hot(),vec3(.62,.78,.83),smoothstep(1.,10.,lift))*vapour+cold()*(headlamps+underGlow)+hot()*(glow+electrode+fissure)+vec3(.72,.85,.88)*steam+mix(vec3(1.,.88,.67),cold(),theme)*shafts;
+}
+vec3 encodeHDR(vec3 v){return sqrt(clamp(v/12.,0.,1.));}
+void main(){
+#ifdef EDGE_PASS
+  ivec2 px=ivec2(gl_FragCoord.xy),endPx=textureSize(primaryFrame,0)-1;
+  vec4 first=texelFetch(primaryFrame,px,0);
+  float silhouette=0.,contrast=0.;
+  for(int k=0;k<4;k++){
+    ivec2 off=k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1);
+    vec4 other=texelFetch(primaryFrame,clamp(px+off,ivec2(0),endPx),0);
+    silhouette=max(silhouette,abs(first.a-other.a));
+    contrast=max(contrast,abs(dot(first.rgb-other.rgb,vec3(.25,.55,.20))));
+  }
+  if(silhouette<.011 && contrast<.104){outColor=first;return;}
+#endif
+  vec2 xy=(uv-.5+sampleShift/resolution)*vec2(resolution.x/resolution.y,1.);
+  vec3 ro=eye+vec3(sin(time*6.3),sin(time*7.1),0.)*.005;
+  vec3 fwd=vec3(sin(look.x)*cos(look.y),sin(look.y),cos(look.x)*cos(look.y));
+  vec3 right=vec3(cos(look.x),0.,-sin(look.x));
+  vec3 up=cross(fwd,right);
+  float focal=mix(.62,.78,smoothstep(.52,1.55,resolution.x/resolution.y));
+  if(optics.x>0.){
+    // Preserve horizontal coverage on a tall display without fisheye distortion.
+    focal=optics.x*mix(.75,1.,smoothstep(.62,1.55,resolution.x/resolution.y));
+    vec3 rolled=right*cos(optics.y)+up*sin(optics.y);
+    up=up*cos(optics.y)-right*sin(optics.y);right=rolled;
+  }
+  vec3 rd=normalize(focal*fwd+xy.x*right+xy.y*up);
+#ifdef TILE_PASS
+  // The entire tile is clear within this conservative cone. Stop its shared
+  // march before any pixel in the tile could touch a railing or cable.
+  float d=0.,cone=coneSlope/focal;
+  vec3 volume=vec3(0.);
+  for(int i=0;i<120;i++){
+    float clearDistance=scene(ro+rd*d).x-d*cone;
+    if(clearDistance<.06+d*.00045)break;
+    float seg=min(min(clearDistance*.86,17.),FAR-d);
+    volume+=scatter(ro+rd*(d+.5*seg))*exp(-.00365*(d+.5*seg))*seg;
+    d+=seg;
+    if(d>=FAR-.015)break;
+  }
+  float bits=floor(d/FAR*65535.);
+  outColor=vec4(floor(bits/256.),mod(bits,256.),0.,255.)/255.;
+  fogTile=vec4(encodeHDR(volume),1.);
+#else
+  ivec2 tiles=textureSize(tileDepth,0);
+  ivec2 tile=clamp(ivec2(uv*vec2(tiles)),ivec2(0),tiles-1);
+  vec2 bits=round(texelFetch(tileDepth,tile,0).rg*255.);
+  float d=max(0.,dot(bits,vec2(256.,1.))*(FAR/65535.)-.022);
+  vec3 light=texelFetch(tileLight,tile,0).rgb;
+  vec3 volume=12.*light*light;
+  float mat=0.,steps=0.,eps=.014; bool hit=false;
+  for(int i=0;i<150;i++){
+    vec3 p=ro+rd*d;vec2 h=scene(p);steps=float(i);
+    eps=.006+min(.125,d*.00026);
+    if(h.x<eps){hit=true;mat=h.y;break;}
+    float seg=min(min(h.x*.89,19.),FAR-d);
+    volume+=scatter(p+rd*(.5*seg))*(exp(-.00365*(d+.5*seg))*seg);
+    d+=seg;
+    if(d>=FAR-.01)break;
+  }
+  vec3 fog=fogColor(rd),col=fog;
+  if(hit){
+    vec3 p=ro+rd*d;vec3 n=normalAt(p,max(.008,eps*.76));
+    col=shade(p,n,-rd,mat,d,steps,eps);
+    float trans=exp(-d*(.00220+.00168*smoothstep(45.,230.,d)+.0004*max(0.,-rd.y)));
+    col=mix(fog,col,trans);
+  }
+  outColor=vec4(encodeHDR(col+volume),log2(1.+(hit?d:FAR))/log2(1.+FAR));
+#ifdef EDGE_PASS
+  // A second independent ray measures subpixel coverage at silhouettes.
+  // Keep one actual surface depth for history validation at this boundary.
+  outColor.rgb=sqrt(.5*(first.rgb*first.rgb+outColor.rgb*outColor.rgb));
+  outColor.a=first.a;
+#endif
+#endif
+}
+</script>
+<script type="x-shader/x-fragment" id="bloom">#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D src;
+uniform vec2 axis;
+uniform int extract;
+vec3 readLight(vec2 st){
+  vec3 v=texture(src,st).rgb;
+  if(extract==0)return v;
+  v*=v*12.;
+  float peak=max(v.r,max(v.g,v.b));
+  return sqrt(max(v*(max(peak-.72,0.)/max(peak,.001))/12.,0.));
+}
+void main(){
+  vec3 v=readLight(uv)*.227027;
+  v+=(readLight(uv+1.384615*axis)+readLight(uv-1.384615*axis))*.316216;
+  v+=(readLight(uv+3.230769*axis)+readLight(uv-3.230769*axis))*.070270;
+  outColor=vec4(v,1.);
+}
+</script>
+<script type="x-shader/x-fragment" id="taa">#version 300 es
+precision highp float;
+uniform highp sampler2D currentFrame, historyFrame;
+uniform vec2 texel, sampleShift;
+uniform vec4 nowCamera, oldCamera;
+uniform vec3 eyeDelta;
+uniform float historyWeight;
+in vec2 uv;
+out vec4 accum;
+mat3 basis(vec4 cam){
+  vec3 f=vec3(sin(cam.x)*cos(cam.y),sin(cam.y),cos(cam.x)*cos(cam.y));
+  vec3 r=vec3(cos(cam.x),0.,-sin(cam.x)),u=cross(f,r);
+  return mat3(r*cos(cam.z)+u*sin(cam.z),u*cos(cam.z)-r*sin(cam.z),f);
+}
+void main(){
+  vec4 c=texture(currentFrame,uv);
+  if(historyWeight<=0.){accum=c;return;}
+  vec2 aspect=vec2(texel.y/texel.x,1.);
+  vec3 ray=basis(nowCamera)*normalize(vec3((uv-.5)*aspect,nowCamera.w));
+  float depth=exp2(c.a*log2(711.))-1.;
+  vec3 oldView=transpose(basis(oldCamera))*(eyeDelta+ray*depth);
+  vec2 oldUV=.5+oldCamera.w*oldView.xy/(aspect*max(.001,oldView.z));
+  if(oldView.z<=.01 || any(lessThan(oldUV,texel*.5)) || any(greaterThan(oldUV,1.-texel*.5))){accum=c;return;}
+  vec2 pos=oldUV/texel-.5;
+  ivec2 idx=ivec2(floor(pos));vec2 f=fract(pos);
+  float expected=log2(1.+length(oldView))/log2(711.);
+  vec3 hist=vec3(0.);float total=0.;
+  // Reject occluded taps individually so a cable never inherits wall colour.
+  for(int j=0;j<4;j++){
+    ivec2 off=ivec2(j&1,j>>1);
+    vec2 w=mix(1.-f,f,vec2(off));
+    vec4 h=texelFetch(historyFrame,clamp(idx+off,ivec2(0),textureSize(historyFrame,0)-1),0);
+    float valid=1.-smoothstep(.0045,.018,abs(h.a-expected));
+    float weight=w.x*w.y*valid;hist+=h.rgb*weight;total+=weight;
+  }
+  vec3 lo=c.rgb,hi=c.rgb;vec3 crossSum=vec3(0.);
+  for(int j=0;j<4;j++){
+    vec2 axis=j==0?vec2(1,0):j==1?vec2(-1,0):j==2?vec2(0,1):vec2(0,-1);
+    vec3 s=texture(currentFrame,uv+axis*texel).rgb;
+    lo=min(lo,s);hi=max(hi,s);crossSum+=s;
+  }
+  hist=clamp(hist/max(total,.00001),lo-.007,hi+.007);
+  float motion=length((uv-oldUV)/texel);
+  float blend=historyWeight*min(1.,total*1.5)*mix(1.,.78,smoothstep(3.,28.,motion));
+  // A small spatial contribution also antialiases newly revealed contours.
+  vec3 fresh=mix(c.rgb,.25*crossSum,(1.-min(1.,total*2.))*.12);
+  accum=vec4(mix(fresh,hist,blend),c.a);
+}
+</script>
+<script type="x-shader/x-fragment" id="film">#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform highp sampler2D src, bloomTex;
+uniform vec2 texel;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+  vec2 v=uv-.5;
+  vec3 c=texture(src,uv).rgb;
+  vec3 n=texture(src,uv+vec2(0.,texel.y)).rgb, s=texture(src,uv-vec2(0.,texel.y)).rgb;
+  vec3 e=texture(src,uv+vec2(texel.x,0.)).rgb, w=texture(src,uv-vec2(texel.x,0.)).rgb;
+  vec3 lo=min(c,min(min(n,s),min(e,w))),hi=max(c,max(max(n,s),max(e,w)));
+  vec3 detail=c-.25*(n+s+e+w);
+  vec3 axis=clamp(c+.22*detail,lo,hi);
+  vec2 fringe=v*dot(v,v)*texel*.40;
+  axis+=vec3(texture(src,uv+fringe).r-c.r,0.,texture(src,uv-fringe).b-c.b);
+  vec3 light=texture(bloomTex,uv).rgb;
+  vec3 hdr=(axis*axis+light*light*.23)*12.;
+  float vig=1.-.27*smoothstep(.12,.78,length(v*vec2(1.,.9)));
+  float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+  outColor=vec4(pow(aces(hdr*vig*.94),vec3(1./2.2))+grain*.0032,1.);
+}
+</script>
+
+<script>
+'use strict';
+(() => {
+  const canvas=document.getElementById('view'), notice=document.getElementById('notice');
+  const motion=document.getElementById('motion'), palette=document.getElementById('palette');
+  const depth=document.getElementById('depth'), dose=document.getElementById('dose');
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
+  if(!gl){notice.textContent='此场景需要 WebGL2。请启用浏览器硬件加速后重新打开。';return;}
+  const compile=(type,id,flag)=>{
+    const s=gl.createShader(type);
+    const source=document.getElementById(id).textContent.trim();
+    gl.shaderSource(s,flag?source.replace('#version 300 es','#version 300 es\n#define '+flag):source);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(id+' '+gl.getShaderInfoLog(s));
+    return s;
+  };
+  const vertex=compile(gl.VERTEX_SHADER,'vertex');
+  function program(id,names,flag){
+    const frag=compile(gl.FRAGMENT_SHADER,id,flag);
+    const p=gl.createProgram();
+    gl.attachShader(p,vertex);gl.attachShader(p,frag);gl.linkProgram(p);
+    gl.deleteShader(frag);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    return {p,...Object.fromEntries(names.split(' ').map(n=>[n,gl.getUniformLocation(p,n)]))};
+  }
+  let coarse,world,edge,blur,resolve,film;
+  try{
+    const viewUniforms='resolution look eye optics time theme sampleShift';
+    coarse=program('world',viewUniforms+' coneSlope','TILE_PASS');
+    world=program('world',viewUniforms+' tileDepth tileLight');
+    edge=program('world',viewUniforms+' tileDepth tileLight primaryFrame','EDGE_PASS');
+    blur=program('bloom','src axis extract');
+    resolve=program('taa','currentFrame historyFrame texel sampleShift nowCamera oldCamera eyeDelta historyWeight');
+    film=program('film','src bloomTex texel');
+  }catch(error){console.error(error);notice.textContent='着色器无法启动。'+error.message;return;}
+  gl.deleteShader(vertex);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  function makeTexture(){
+    const texture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    return texture;
+  }
+  function target(withLight=false){
+    const fb=gl.createFramebuffer(),texture=makeTexture(),light=withLight?makeTexture():null;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+    if(light){
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,light,0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+    }
+    return {texture,light,fb,w:0,h:0};
+  }
+  const tiles=target(true),sceneTarget=target(),covered=target(),horizontal=target(),glow=target();
+  let history=target(),resolved=target(),lastView=null,sampleCount=0,settle=0;
+  // Eight different positions inside a pixel. The cycle has zero mean.
+  const samples=[[1,-3],[-1,3],[5,1],[-3,-5],[-5,5],[-7,-1],[3,7],[7,-7]];
+  let jitter=[0,0];
+  function resetHistory(){lastView=null;sampleCount=0;settle=0;}
+  const maxTexture=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  let quality=1,needsSize=true;
+  function allocate(buf,w,h){
+    if(buf.w===w&&buf.h===h)return;
+    buf.w=w;buf.h=h;
+    for(const tex of buf.light?[buf.texture,buf.light]:[buf.texture]){
+      gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,buf.fb);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('离屏缓冲分配失败');
+  }
+  function resize(){
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+    const dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(8294400/(w*h)),maxTexture/Math.max(w,h));
+    const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));
+    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+    // Keep the requested clarity on large screens even during free flight.
+    const peak=Math.min(1,Math.sqrt(5308416/(cw*ch)));
+    const floor=Math.min(peak,Math.sqrt(2764800/(cw*ch)));
+    const renderScale=Math.max(floor,peak*quality);
+    const sw=Math.max(2,Math.round(cw*renderScale)),sh=Math.max(2,Math.round(ch*renderScale));
+    if(sw!==sceneTarget.w || sh!==sceneTarget.h){resetHistory();}
+    allocate(sceneTarget,sw,sh);allocate(covered,sw,sh);
+    allocate(history,sw,sh);allocate(resolved,sw,sh);
+    allocate(horizontal,Math.max(1,Math.ceil(sw/4)),Math.max(1,Math.ceil(sh/4)));
+    allocate(glow,horizontal.w,horizontal.h);
+    allocate(tiles,horizontal.w,horizontal.h);
+    needsSize=false;
+  }
+  function targetPass(buf){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,buf?buf.fb:null);
+    gl.viewport(0,0,buf?buf.w:canvas.width,buf?buf.h:canvas.height);
+  }
+  function bind(texture,slot){
+    gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(gl.TEXTURE_2D,texture);
+  }
+  const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+  function filter(output,input,x,y,extract){
+    targetPass(output);bind(input.texture,0);
+    gl.uniform2f(blur.axis,x,y);gl.uniform1i(blur.extract,extract);tri();
+  }
+// Through-flight down the near shaft, beneath the rail bridge, then up
+// beside the next lift. Unwrapped bearings keep the backward glance smooth.
+const filmKeys=[
+  // seconds, eye X/Y/Z, unwrapped bearing, pitch, roll, horizontal FOV at 16:9
+  [ 0.0, -57.0, 65.0,-110.0,  16, -16, -0.6,114],
+  [ 3.3, -50.0, 65.5, -93.0,  22, -21, -0.8,115],
+  [ 6.2, -40.0, 46.0, -69.0,  26, -22, -1.8,114],
+  [ 8.7, -31.5, 34.5, -39.0,  29, -18, -2.4,111],
+  [11.1, -19.8, 24.5, -10.0,  42, -26, -3.4,112],
+  [13.1, -13.4, -5.0,  18.0,  64, -48, -2.4,116],
+  [15.2, -12.2,-48.0,  41.0,  87, -64,  1.6,117],
+  [16.9,  -6.0,-82.0,  61.0, 113, -43,  3.2,114],
+  [18.7,   8.0,-107.,  82.0, 149,  -3,  1.8,110],
+  [20.5,  25.0,-119., 103.0, 182,  35, -1.7,110],
+  [22.4,  23.0,-106., 132.0, 222,  42, -3.2,112],
+  [24.4,  10.0,-64.0, 155.0, 267,  36, -1.8,114],
+  [26.3,  -8.0, -9.0, 176.0, 303,  51,  2.5,114],
+  [27.6, -13.5, 40.0, 188.5, 327,  32,  2.5,112],
+  [28.9, -10.5, 65.5, 205.5, 353,   5,  0.8,111],
+  [30.0,  -6.3, 76.0, 223.0, 377, -13,  0.0,112]
+];
+function sampleFilm(seconds){
+  const t=Math.max(0,Math.min(30,seconds));
+  let i=0;
+  while(i<filmKeys.length-2 && t>filmKeys[i+1][0])i++;
+  const a=filmKeys[i],b=filmKeys[i+1];
+  const prev=filmKeys[Math.max(0,i-1)],next=filmKeys[Math.min(filmKeys.length-1,i+2)];
+  const span=b[0]-a[0],u=(t-a[0])/span,u2=u*u,u3=u2*u;
+  const row=[];
+  for(let j=1;j<a.length;j++){
+    const da=(b[j]-prev[j])/(b[0]-prev[0])*(i===0?.30:1.);
+    const db=(next[j]-a[j])/(next[0]-a[0])*(i===filmKeys.length-2?.14:1.);
+    row.push((2*u3-3*u2+1)*a[j]+(u3-2*u2+u)*span*da+(-2*u3+3*u2)*b[j]+(u3-u2)*span*db);
+  }
+  const [x,y,z,heading,elevation,bank,field]=row;
+  return {x,y,z,yaw:heading*Math.PI/180,pitch:elevation*Math.PI/180,
+    bank:bank*Math.PI/180,lens:(8/9)/Math.tan(field*Math.PI/360)};
+}
+
+  const reel=document.getElementById('reel');
+  let filming=false,filmTime=0,filmBank=0,filmLens=0;
+  const pilot=document.getElementById('pilot'),guidance=document.getElementById('guidance');
+  const stick=document.getElementById('stick'),thumb=stick.firstElementChild;
+  const touchUI=matchMedia('(pointer: coarse)').matches;
+  canvas.tabIndex=0;
+  const keys=new Set(),pointers=new Map();
+  const air={x:0,y:0,z:0,yaw:0,pitch:0};
+  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+  const repeat=(x,size)=>x-Math.floor(x/size+.5)*size;
+  const rad=Math.PI*2;
+  let auto=true,paused=false,alt=false,scheme=0,clock=0,routeTime=0;
+  let joyX=0,joyY=0,hoverX=0,hoverY=0,trimX=0,trimY=0;
+  let dirty=true,raf=0,lost=false,last=0,avg=16.7,frames=0,hintTimer=0;
+  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+  function guide(){
+    guidance.textContent=touchUI?'拖动转向 · 左下拖动飞行':'拖动转向 · 滚轮前后飞行\nWASD 移动 · Q / E 升降 · R 回到巡航';
+    guidance.classList.remove('quiet');clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>guidance.classList.add('quiet'),auto?11000:6500);
+  }
+  function updateMode(){
+    pilot.textContent=filming?'接管':auto?'巡航':'自由';
+    const label=auto?'接管，进入自由飞行':'回到开场并恢复自动巡航（R）';
+    pilot.title=label;pilot.setAttribute('aria-label',label);pilot.setAttribute('aria-pressed',String(!auto));
+  }
+  function route(){
+    const s=routeTime*1.43/288,phase=rad*s;
+    // Each chamber is 288 m long and the path descends exactly one 192 m tier.
+    air.x=-39.4+3.7*Math.sin(phase)+1.8*(1-Math.cos(2*phase))+3.4*Math.sin(phase*.5)**12;
+    air.y=34.8-192*s+2.1*Math.sin(phase);
+    air.z=-59.6+288*s;
+    const narrow=1-clamp((canvas.clientWidth/canvas.clientHeight-.52)/.76,0,1);
+    air.yaw=.38+narrow*.15+.44*(1-Math.cos(phase))+.15*Math.sin(phase)+trimX;
+    air.pitch=-.52-.14*(1-Math.cos(phase))-.062*Math.sin(phase)+trimY;
+  }
+  function leaveFilm(){
+    if(!filming)return;
+    filming=false;needsSize=true;
+    reel.textContent='▶ 30 s';reel.setAttribute('aria-pressed','false');
+  }
+  function filmPose(){
+    const shot=sampleFilm(filmTime);
+    Object.assign(air,{x:shot.x,y:shot.y,z:shot.z,yaw:shot.yaw+trimX,pitch:shot.pitch+trimY});
+    filmBank=shot.bank;filmLens=shot.lens;
+    reel.textContent='■ '+String(Math.max(0,Math.ceil(30-filmTime))).padStart(2,'0')+' s';
+  }
+  function playFilm(){
+    if(filming){manual();return;}
+    if(paused)setPause();
+    trimX=0;trimY=0;hoverX=0;hoverY=0;
+    resetHistory();keys.clear();clearPointers();auto=true;filming=true;filmTime=0;clock=0;last=0;needsSize=true;
+    reel.setAttribute('aria-pressed','true');guidance.classList.add('quiet');
+    filmPose();updateMode();wake();
+  }
+  function manual(){
+    if(!auto)return;
+    leaveFilm();auto=false;updateMode();guide();wake();
+  }
+  function restart(){
+    resetHistory();leaveFilm();filmBank=0;filmLens=0;auto=true;routeTime=0;trimX=0;trimY=0;hoverX=0;hoverY=0;keys.clear();
+    clearPointers();route();updateMode();guide();wake();
+  }
+  // A camera-radius envelope around the principal solid parts of each bay.
+  // Short swept steps and axis sliding let the pilot skim the deck and rim.
+  function clearAir(x,y,z){
+    const rr=.48,ax=Math.abs(x),side=x>=0?1:-1;
+    const wallZ=z+(side>0?24:0),wallY=y+(side>0?11:0);
+    if(ax>92 || (ax>76.2&&Math.abs(repeat(wallZ,48))<8.1) ||
+       (ax>72.45&&Math.abs(repeat(wallY+10.1,48))<1.32))return false;
+    const cy=repeat(y+38,192)-38,cz=repeat(z-26,288),cx=x-14,r=Math.hypot(cx,cz);
+    if((cy>-.1&&cy<8.0&&r>7.95&&r<23.43) ||
+       (Math.abs(cy-1.28)<.80&&r>21.5&&r<25.68) ||
+       (cy>6.8&&cy<10.03&&r>16.5&&r<23.9&&Math.abs(repeat(Math.atan2(cz,cx),rad/24))*r<1.53) ||
+       (cy>-16.5&&cy<4.2&&r>11.6&&r<Math.min(19.8,21.8+.48*cy)) ||
+       (cy>-46.8&&cy<-15.3&&r>6.55&&r<11.6) ||
+       (cy>-61.1&&cy<-43.5&&r>3.90&&r<8.96) ||
+       (cy>-67.2&&cy<-54.1&&r>2.25&&r<5.98) ||
+       (r<7.8&&Math.abs(cy+14.9)<.80))return false;
+    const galleryLevel=repeat(y+48,96);
+    if(Math.abs(r-44)<3.27&&Math.abs(galleryLevel-1.12)<1.04&&Math.abs(Math.sin(Math.atan2(cz,cx)+.23))>.25)return false;
+    if(r>7.0&&r<17.2&&Math.abs(cy-(-25.5+3.8*Math.sin(clock*.41)))<1.98)return false;
+    if(Math.abs(x+61.6)<21.12&&Math.abs(repeat(z+53,144))<7.56&&Math.abs(repeat(y-27.5,96))<1.02)return false;
+    const ty=repeat(y+7,96),tz=repeat(z-51,144);
+    if((Math.abs(x+28)<3.78&&Math.abs(tz)<4.29)||
+       (Math.abs(ty-3)<6.96&&Math.abs(x+28)<6.13&&Math.abs(tz)<5.84))return false;
+    const trainY=repeat(y-6.5,96),trainZ=repeat(z-92,144);
+    if(Math.abs(trainZ)<3.07&&Math.abs(trainY+.22)<1.04)return false;
+    if(Math.abs(trainZ)<2.03&&Math.abs(trainY-2.15)<2.18&&Math.abs(repeat(x-clock*5.3+15,176))<22.)return false;
+    if(Math.abs(x+24)<3.31&&Math.abs(repeat(z-41.5,144))<2.23&&Math.abs(repeat(y-12-clock*2.30,96))<3.8)return false;
+    if(cx>22.5&&cx<73.6&&Math.abs(cz-(cx-23)*.20)<3.7&&Math.abs(cy-(cx-23)*.10-1)<.72+rr)return false;
+    return true;
+  }
+  function translate(dx,dy,dz){
+    const count=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/.35));
+    dx/=count;dy/=count;dz/=count;
+    for(let i=0;i<count;i++){
+      if(clearAir(air.x+dx,air.y,air.z))air.x+=dx;
+      if(clearAir(air.x,air.y+dy,air.z))air.y+=dy;
+      if(clearAir(air.x,air.y,air.z+dz))air.z+=dz;
+    }
+  }
+  function fly(forward,strafe,rise,dt){
+    const norm=Math.max(1,Math.hypot(forward,strafe,rise)),s=dt/norm;
+    const sy=Math.sin(air.yaw),cy=Math.cos(air.yaw),sp=Math.sin(air.pitch),cp=Math.cos(air.pitch);
+    translate((forward*sy*cp+strafe*cy)*s,(rise+forward*sp)*s,(forward*cy*cp-strafe*sy)*s);
+  }
+  function steer(dx,dy){
+    air.yaw=repeat(air.yaw+dx,rad);
+    air.pitch=clamp(air.pitch+dy,-Math.PI*.494,Math.PI*.494);
+    wake();
+  }
+  function keyboard(dt){
+    const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
+    const yaw=axis('ArrowRight','ArrowLeft'),pitch=axis('ArrowUp','ArrowDown');
+    if(yaw||pitch)steer(yaw*dt*1.70,pitch*dt*1.39);
+    const forward=axis('KeyW','KeyS')-joyY,strafe=axis('KeyD','KeyA')+joyX,rise=axis('KeyE','KeyQ');
+    if(forward||strafe||rise)fly(forward,strafe,rise,dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?43:14));
+  }
+  function schedule(){if(!raf&&!lost&&!document.hidden)raf=requestAnimationFrame(frame);}
+  function wake(){dirty=true;settle=0;schedule();}
+  function setView(pass,target){
+    targetPass(target);gl.useProgram(pass.p);
+    gl.uniform2f(pass.resolution,sceneTarget.w,sceneTarget.h);
+    gl.uniform2f(pass.sampleShift,...jitter);
+    gl.uniform2f(pass.look,air.yaw,air.pitch);
+    gl.uniform2f(pass.optics,filmLens,filmBank);
+    gl.uniform3f(pass.eye,air.x,repeat(air.y,192*128),repeat(air.z,288*128));
+    gl.uniform1f(pass.time,clock);gl.uniform1f(pass.theme,scheme);
+  }
+  function draw(){
+    if(needsSize)resize();
+    jitter=samples[sampleCount%8].map(v=>v/16);
+    setView(coarse,tiles);
+    const aspect=sceneTarget.w/sceneTarget.h;
+    gl.uniform1f(coarse.coneSlope,1.35*Math.max(aspect/tiles.w,1/tiles.h));tri();
+    setView(world,sceneTarget);
+    bind(tiles.texture,0);bind(tiles.light,1);
+    gl.uniform1i(world.tileDepth,0);gl.uniform1i(world.tileLight,1);tri();
+    setView(edge,covered);
+    gl.uniform2f(edge.sampleShift,-jitter[0],-jitter[1]);
+    bind(tiles.texture,0);bind(tiles.light,1);bind(sceneTarget.texture,2);
+    gl.uniform1i(edge.tileDepth,0);gl.uniform1i(edge.tileLight,1);gl.uniform1i(edge.primaryFrame,2);tri();
+    const portrait=Math.max(0,Math.min(1,(aspect-.62)/.93));
+    const t=Math.max(0,Math.min(1,(aspect-.52)/1.03));
+    const focal=filmLens>0?filmLens*(.75+.25*portrait*portrait*(3-2*portrait)):.62+.16*t*t*(3-2*t);
+    const cur={cam:[air.yaw,air.pitch,filmBank,focal],
+      eye:[air.x+.005*Math.sin(clock*6.3),air.y+.005*Math.sin(clock*7.1),air.z]};
+    const prev=lastView||cur;
+    targetPass(resolved);gl.useProgram(resolve.p);
+    bind(covered.texture,0);bind(history.texture,1);
+    gl.uniform1i(resolve.currentFrame,0);gl.uniform1i(resolve.historyFrame,1);
+    gl.uniform2f(resolve.texel,1/sceneTarget.w,1/sceneTarget.h);gl.uniform2f(resolve.sampleShift,...jitter);
+    gl.uniform4f(resolve.nowCamera,...cur.cam);gl.uniform4f(resolve.oldCamera,...prev.cam);
+    gl.uniform3f(resolve.eyeDelta,...cur.eye.map((v,i)=>v-prev.eye[i]));
+    gl.uniform1f(resolve.historyWeight,lastView?Math.min(.82,sampleCount/(sampleCount+1)):0);
+    tri();[history,resolved]=[resolved,history];lastView=cur;sampleCount++;
+    gl.useProgram(blur.p);gl.uniform1i(blur.src,0);
+    filter(horizontal,history,3.2/sceneTarget.w,0,1);
+    filter(glow,horizontal,0,1.15/horizontal.h,0);
+    targetPass(null);gl.useProgram(film.p);bind(history.texture,0);bind(glow.texture,1);
+    gl.uniform1i(film.src,0);gl.uniform1i(film.bloomTex,1);gl.uniform2f(film.texel,1/sceneTarget.w,1/sceneTarget.h);
+    tri();
+    depth.textContent=(4826+34.8-air.y).toFixed(1).padStart(7,'0');
+    const proximity=Math.hypot(air.x-14,repeat(air.z-26,288),repeat(air.y-4.46,192)*.7);
+    dose.textContent=(.18+.86*Math.exp(-proximity*.022)+.013*Math.sin(clock*.63)).toFixed(2);
+  }
+  function frame(now){
+    raf=0;if(lost||document.hidden)return;
+    const elapsed=last?Math.max(0,(now-last)/1000):0;last=now;
+    const dt=Math.min(.22,elapsed);
+    if(!paused)clock+=filming?elapsed:dt;
+    let moving=keys.size>0||Math.hypot(joyX,joyY)>.001;
+    if(auto){
+      trimX+=(hoverX-trimX)*(1-Math.exp(-dt*5));
+      trimY+=(hoverY-trimY)*(1-Math.exp(-dt*5));
+      moving=moving||Math.abs(trimX-hoverX)+Math.abs(trimY-hoverY)>.0005;
+    }
+    if(filming){
+      if(!paused)filmTime=Math.min(30,filmTime+elapsed);
+      filmPose();
+      if(filmTime>=30){leaveFilm();auto=false;updateMode();}
+    }else if(auto){
+      if(!paused)routeTime+=dt;
+      route();
+    }else {
+      if(Math.abs(filmBank)>.0001){filmBank*=Math.exp(-dt*3.4);moving=true;}
+      if(moving)keyboard(dt);
+    }
+    const themeChange=Math.abs(Number(alt)-scheme)>.0005;
+    scheme+=(Number(alt)-scheme)*(1-Math.exp(-dt*8.2));
+    if(moving||themeChange||!paused)settle=0;
+    if(dirty||!paused||moving||themeChange||settle<8){draw();if(paused)settle++;}
+    dirty=false;
+    if(!paused&&elapsed>.001){
+      avg+=.09*(Math.min(260,elapsed*1000)-avg);
+      // A wide dead band avoids resize oscillation near a 60 Hz refresh.
+      if(++frames>=(avg>42?8:48)){
+        let next=quality;
+        if(avg>20.5)next=Math.max(.42,quality*(avg>34?.82:.94));
+        else if(avg<17.2)next=Math.min(1,quality+.025);
+        if(next!==quality){quality=next;needsSize=true;}
+        frames=0;
+      }
+    }
+    if(!paused||moving||themeChange||settle<8)schedule();else last=0;
+  }
+  function setPause(){
+    paused=!paused;last=0;settle=0;
+    motion.setAttribute('aria-pressed',String(paused));
+    motion.title=paused?'继续运行（空格）':'暂停运行（空格）';
+    motion.setAttribute('aria-label',motion.title);
+    document.getElementById('symbol').setAttribute('d',paused?'M4 2l9 6-9 6z':'M4 2.5h2.6v11H4zm5.4 0H12v11H9.4z');wake();
+  }
+  function swap(){
+    alt=!alt;palette.setAttribute('aria-pressed',String(alt));
+    document.documentElement.style.setProperty('--signal',alt?'#91d9df':'#f4aa64');
+    document.documentElement.style.setProperty('--cool',alt?'#c89970':'#80b8be');wake();
+  }
+  reel.addEventListener('click',playFilm);
+  motion.addEventListener('click',setPause);palette.addEventListener('click',swap);
+  pilot.addEventListener('click',()=>{if(auto)manual();else restart();});
+  window.addEventListener('keydown',e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey)return;
+    if(controls.has(e.code)){e.preventDefault();manual();keys.add(e.code);wake();return;}
+    if(e.code==='ShiftLeft'||e.code==='ShiftRight'){keys.add(e.code);return;}
+    if(e.repeat)return;
+    if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();setPause();}
+    if(e.code==='KeyP')playFilm();
+    if(e.code==='KeyC')swap();
+    if(e.code==='KeyR')restart();
+  });
+  window.addEventListener('keyup',e=>{keys.delete(e.code);});
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();if(!e.deltaY)return;manual();
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+    fly(1,0,0,clamp(-pixels*.065,-13,13));wake();
+  },{passive:false});
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    manual();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+    const joystick=e.pointerType!=='mouse'&&e.clientX<innerWidth*.47&&e.clientY>innerHeight*.53&&
+      ![...pointers.values()].some(p=>p.joystick);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,joystick});
+    if(joystick){stick.hidden=false;stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';}
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const ptr=pointers.get(e.pointerId);
+    if(!ptr){
+      if(auto&&e.pointerType==='mouse'){
+        hoverX=(e.clientX/innerWidth-.5)*.055;hoverY=(.5-e.clientY/innerHeight)*.044;wake();
+      }
+      return;
+    }
+    const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
+    if(ptr.joystick){
+      const range=Math.max(41,Math.min(68,innerWidth*.10)),len=Math.max(1,Math.hypot(dx,dy)/range);
+      joyX=dx/(len*range);joyY=dy/(len*range);
+      thumb.style.transform='translate('+joyX*32+'px,'+joyY*32+'px)';wake();
+    }else{
+      const gain=3.65/Math.max(350,Math.min(innerHeight,innerWidth));
+      steer(dx*gain,-dy*gain);ptr.x=e.clientX;ptr.y=e.clientY;
+    }
+  });
+  function release(id){
+    const ptr=pointers.get(id);
+    if(ptr?.joystick){joyX=0;joyY=0;stick.hidden=true;thumb.style.transform='';}
+    pointers.delete(id);
+    if(!pointers.size)canvas.classList.remove('dragging');
+  }
+  function clearPointers(){for(const id of [...pointers.keys()])release(id);}
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>release(e.pointerId));
+  canvas.addEventListener('pointerleave',()=>{if(auto){hoverX=0;hoverY=0;wake();}});
+  window.addEventListener('blur',()=>{keys.clear();clearPointers();last=0;});
+  window.addEventListener('resize',()=>{needsSize=true;wake();});
+  document.addEventListener('visibilitychange',()=>{last=0;resetHistory();keys.clear();clearPointers();if(!document.hidden)wake();});
+  updateMode();guide();route();
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0;notice.textContent='图形上下文中断，正在等待恢复。';});
+  canvas.addEventListener('webglcontextrestored',()=>location.reload());
+  playFilm();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="AURELIS Calibre A-01 — 一枚由代码完全生成的超写实镂空机械腕表。全透明蓝宝石表壳，银色机芯，黑色手工皮革表带。" />
+  <title>AURELIS · Calibre A-01 Squelette</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+<link rel="preload" as="script" href="./app.js">
+<style>
+    @media (max-width: 620px) {
+      html[data-rainverse="interactive"] .control-dock { bottom: max(54px,env(safe-area-inset-bottom)) }
+    }
+    @media (min-width: 621px) and (max-height: 330px) {
+      html[data-rainverse="interactive"] .topbar { padding-top: 8px }
+      html[data-rainverse="interactive"] .hero-copy {
+        bottom: 78px;
+        scale: .71;
+        transform-origin: bottom left;
+      }
+      html[data-rainverse="interactive"] .control-dock { bottom: 7px }
+      html[data-rainverse="interactive"] .dock-button { padding-inline: 9px; white-space: nowrap }
+    }
+  </style>
+  <script>
+    if (parent !== window && new URLSearchParams(location.search).get('embed') === 'rainverse') {
+      const bridge = document.createElement('script')
+      bridge.dataset.ui = '.topbar, .chapter-index, .hero-copy, .spec-stack, #mode-chip, #detail-panel, #gear-tooltip, .control-dock, .gesture-hint, .footer-meta, #immersive-ui'
+      bridge.src = '../gallery-controls.js'
+      document.head.append(bridge)
+    }
+  </script>
+</head>
+<body>
+  <main id="experience" aria-label="AURELIS 镂空机械腕表交互式三维展示">
+    <canvas id="watch-canvas" aria-label="可拖拽旋转、缩放并点击齿轮查看传动结构的 3D 腕表"></canvas>
+
+    <div class="ambient-frame" aria-hidden="true">
+      <span class="frame-line frame-line--top"></span>
+      <span class="frame-line frame-line--bottom"></span>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="AURELIS 首页">
+        <span class="brand-emblem" aria-hidden="true">
+          <span class="brand-emblem__ring"></span>
+          <span class="brand-emblem__a">A</span>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">AURELIS</span>
+          <span class="brand-sub">Haute Horlogerie · Genève</span>
+        </span>
+      </a>
+
+      <div class="edition" aria-label="型号与年份">
+        <span class="edition-label">CAL. A–01 / MMXXVI</span>
+        <span class="edition-rule"></span>
+        <span class="edition-label edition-label--muted">SAPPHIRE COLLECTION</span>
+      </div>
+
+      <div class="atelier">
+        <span class="atelier-mark">G</span>
+        <span class="atelier-copy">GENÈVE<br /><em>MANUFACTURE</em></span>
+      </div>
+    </header>
+
+    <aside class="chapter-index" aria-hidden="true">
+      <div class="chapter-item">
+        <span class="chapter-num">01</span>
+        <span class="chapter-label">SAPPHIRE CASE</span>
+      </div>
+      <div class="chapter-item">
+        <span class="chapter-num">02</span>
+        <span class="chapter-label">OPENWORKED CALIBRE</span>
+      </div>
+      <div class="chapter-item">
+        <span class="chapter-num">03</span>
+        <span class="chapter-label">HAND-FINISHED</span>
+      </div>
+    </aside>
+
+    <section class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span>THE ART OF TRANSPARENCE</p>
+      <h1 class="hero-title"><span class="hero-title__italic">Calibre</span> A–01</h1>
+      <p class="hero-subtitle">全蓝宝石镂空机械腕表</p>
+      <p class="hero-description">48 × 52 mm 蓝宝石水晶表壳 · 悬浮式擒纵 · 手工倒角与日内瓦波纹。每一枚零件，皆由计算机构筑。</p>
+    </section>
+
+    <aside class="spec-stack" aria-label="技术规格">
+      <div class="spec-heading">TECHNICAL<br />INFORMATION</div>
+      <dl class="spec-list">
+        <div class="spec-row">
+          <dt>CASE</dt>
+          <dd>48 × 52 mm<br /><span>Solid sapphire</span></dd>
+        </div>
+        <div class="spec-row">
+          <dt>MOVEMENT</dt>
+          <dd>Calibre A–01<br /><span>27 jewels · hand-finished</span></dd>
+        </div>
+        <div class="spec-row">
+          <dt>RESERVE</dt>
+          <dd>72 hours<br /><span>Automatic</span></dd>
+        </div>
+      </dl>
+      <div class="spec-signature">N<sup>o</sup> 001 / 088</div>
+    </aside>
+
+    <div id="mode-chip" class="mode-chip" role="status" aria-live="polite">
+      <span class="mode-chip__dot"></span>
+      <span id="mode-chip-text">EXPLODED VIEW / 机械爆炸视图</span>
+    </div>
+
+    <aside id="detail-panel" class="detail-panel" aria-label="传动结构详情" aria-hidden="true">
+      <button id="detail-close" class="icon-close" type="button" aria-label="关闭传动结构详情">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
+      </button>
+      <p class="detail-kicker">TRANSMISSION / 传动结构</p>
+      <h2 id="detail-title" class="detail-title">TIME TRAIN</h2>
+      <p id="detail-cn" class="detail-cn">走时轮系</p>
+      <div id="detail-chain" class="detail-chain" aria-label="齿轮序列"></div>
+      <div class="detail-metrics">
+        <div>
+          <span class="metric-label">GEAR COUNT</span>
+          <strong id="detail-count">04</strong>
+        </div>
+        <div>
+          <span class="metric-label">TOTAL RATIO</span>
+          <strong id="detail-ratio">2.64 : 1</strong>
+        </div>
+        <div>
+          <span class="metric-label">FUNCTION</span>
+          <strong id="detail-function">TIME</strong>
+        </div>
+      </div>
+      <p id="detail-desc" class="detail-description"></p>
+      <div class="detail-foot"><span class="detail-foot__line"></span><span>CLICK ANOTHER GEAR TO EXPLORE</span></div>
+    </aside>
+
+    <div id="gear-tooltip" class="gear-tooltip" role="status" aria-live="polite">
+      <span id="tooltip-name" class="tooltip-name"></span>
+      <span id="tooltip-meta" class="tooltip-meta"></span>
+    </div>
+
+    <nav class="control-dock" aria-label="腕表展示控制">
+      <button id="btn-explode" class="dock-button" type="button" aria-pressed="false" data-shortcut="E">
+        <span class="dock-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4.2 7.6L12 12l7.8-4.4M12 12v8.6M8 5.1l8 4.5"/></svg>
+        </span>
+        <span class="dock-label"><span class="dock-label__cn">爆炸视图</span><span class="dock-label__en">EXPLODE</span></span>
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="btn-side" class="dock-button" type="button" aria-pressed="false" data-shortcut="B">
+        <span class="dock-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.1A8.4 8.4 0 104.4 14"/><path d="M20.5 3.6v4.8h-4.8"/><circle cx="12" cy="12" r="3.4"/></svg>
+        </span>
+        <span class="dock-label"><span id="side-label-cn" class="dock-label__cn">背面视图</span><span id="side-label-en" class="dock-label__en">CASEBACK</span></span>
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="btn-spin" class="dock-button is-active" type="button" aria-pressed="true" data-shortcut="R">
+        <span class="dock-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 018-8c3.2 0 6 1.9 7.3 4.6"/><path d="M20 5.2v4.2h-4.2M20 12a8 8 0 01-8 8c-3.2 0-6-1.9-7.3-4.6"/><path d="M4 18.8v-4.2h4.2"/></svg>
+        </span>
+        <span class="dock-label"><span class="dock-label__cn">自动旋转</span><span class="dock-label__en">ORBIT</span></span>
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="btn-immersive" class="dock-button" type="button" aria-pressed="false" data-shortcut="I">
+        <span class="dock-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12s3.2-5.3 9.2-5.3S21.2 12 21.2 12s-3.2 5.3-9.2 5.3S2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2"/></svg>
+        </span>
+        <span class="dock-label"><span class="dock-label__cn">沉浸模式</span><span class="dock-label__en">CINEMA</span></span>
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="btn-reset" class="dock-button" type="button" data-shortcut="0">
+        <span class="dock-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.8v5.8M12 14.4v5.8M3.8 12h5.8M14.4 12h5.8"/></svg>
+        </span>
+        <span class="dock-label"><span class="dock-label__cn">复位</span><span class="dock-label__en">RESET</span></span>
+      </button>
+    </nav>
+
+    <p class="gesture-hint" aria-hidden="true">拖拽旋转 · 滚轮缩放 · 点击齿轮查看传动链 · I 沉浸模式</p>
+
+    <footer class="footer-meta" aria-hidden="true">
+      <span>PROCEDURAL HAUTE HORLOGERIE</span>
+      <span class="footer-dot"></span>
+      <span>THREE.JS / REALTIME</span>
+    </footer>
+
+    <div id="immersive-ui" class="immersive-ui" aria-hidden="true" inert>
+      <div class="immersive-bar immersive-bar--top" aria-hidden="true"></div>
+      <div class="immersive-bar immersive-bar--bottom" aria-hidden="true"></div>
+
+      <button id="imm-exit" class="immersive-icon immersive-icon--exit" type="button" aria-label="退出沉浸模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="immersive-controls">
+        <div id="imm-dots" class="immersive-dots" aria-hidden="true"></div>
+        <button id="imm-pause" class="immersive-icon immersive-icon--pause" type="button" aria-label="暂停自动视角">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.2l9 5.8-9 5.8z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading-screen" aria-live="polite">
+      <div class="loader-content">
+        <div class="loader-monogram" aria-hidden="true"><span>A</span></div>
+        <p class="loader-brand">AURELIS</p>
+        <p class="loader-line">ASSEMBLING CALIBRE A–01</p>
+        <div class="loader-track" aria-hidden="true"><span id="loader-progress" class="loader-progress"></span></div>
+        <p id="loader-pct" class="loader-pct">00</p>
+      </div>
+      <div class="loader-edge loader-edge--tl" aria-hidden="true"></div>
+      <div class="loader-edge loader-edge--br" aria-hidden="true"></div>
+    </div>
+
+    <div id="fatal" class="fatal-screen" hidden>
+      <div>
+        <p class="fatal-brand">AURELIS</p>
+        <h2>无法启动三维展示</h2>
+        <p id="fatal-message">您的浏览器或图形环境暂不支持 WebGL。请在启用硬件加速的现代浏览器中重新打开此页面。</p>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="fatal-screen">
+        <div>
+          <p class="fatal-brand">AURELIS</p>
+          <h2>需要启用 JavaScript</h2>
+          <p>这是实时三维机械腕表展示，请启用 JavaScript 后重新载入。</p>
+        </div>
+      </div>
+    </noscript>
+  </main>
+
+  <script defer src="./app.js"></script>
+</body>
+</html>

@@ -9,9 +9,164 @@
       "title": "World Tree in the Sky",
       "description": "Follow the waterfalls to a village beneath an ancient tree. Drag to look around, double-click a villager for a closer view, or press play in the top right to watch daylight give way to the northern lights in 20 seconds."
     },
-    "tags": ["Three.js", "WebGL 2", "GLSL", "Web Audio"],
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
+    ],
     "cover": "world-tree/cover.webp",
     "demoUrl": "world-tree/",
-    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/world-tree/source"
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/world-tree/source",
+    "thumb": "world-tree/thumb.webp"
+  },
+  {
+    "id": "gargantua",
+    "zh": {
+      "title": "卡冈图雅 · 环形空间站",
+      "description": "沿空间站的断环掠过吸积盘。打开控件，切到自由观察，拖动视角。"
+    },
+    "en": {
+      "title": "Gargantua · Orbital Station",
+      "description": "Glide past the broken station and the accretion disk. Show the controls to switch to free orbit."
+    },
+    "tags": [
+      "WebGL 2"
+    ],
+    "cover": "gargantua/cover.webp",
+    "thumb": "gargantua/thumb.webp",
+    "demoUrl": "gargantua/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gargantua"
+  },
+  {
+    "id": "gravity-dive",
+    "zh": {
+      "title": "卡冈图雅 · 引力坠旅",
+      "description": "在星空中穿过空间站，向黑洞靠近。可切换到自由观察。"
+    },
+    "en": {
+      "title": "Gargantua · Gravity Dive",
+      "description": "Pass through an orbiting station on a thirty-second approach to a black hole."
+    },
+    "tags": [
+      "WebGL 2"
+    ],
+    "cover": "gravity-dive/cover.webp",
+    "thumb": "gravity-dive/thumb.webp",
+    "demoUrl": "gravity-dive/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/gravity-dive"
+  },
+  {
+    "id": "hadal-07",
+    "zh": {
+      "title": "深层工业井",
+      "description": "沿着管道与栈桥深入竖井。拖动转向，或展开控件切换巡航和手动飞行。"
+    },
+    "en": {
+      "title": "HADAL 07",
+      "description": "Descend through a shaft of pipes and walkways. Drag to steer or switch between cruise and manual flight."
+    },
+    "tags": [
+      "WebGL 2"
+    ],
+    "cover": "hadal-07/cover.webp",
+    "thumb": "hadal-07/thumb.webp",
+    "demoUrl": "hadal-07/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/hadal-07"
+  },
+  {
+    "id": "starwhale",
+    "zh": {
+      "title": "星海游鲸",
+      "description": "跟随一头蓝鲸游过星环和灯火之城。展开控件可切换驾驶视角。"
+    },
+    "en": {
+      "title": "A Whale Among Stars",
+      "description": "Swim with a blue whale among celestial rings, floating flowers and a city of lights."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2"
+    ],
+    "cover": "starwhale/cover.webp",
+    "thumb": "starwhale/thumb.webp",
+    "demoUrl": "starwhale/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/starwhale"
+  },
+  {
+    "id": "vanta-vx9",
+    "zh": {
+      "title": "VANTA VX-9 · 无人机拆解",
+      "description": "拖动观察机身。展开控件，切换整机和分解视图。"
+    },
+    "en": {
+      "title": "VANTA VX-9 · Drone",
+      "description": "Rotate the drone and switch between assembled and exploded views."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2"
+    ],
+    "cover": "vanta-vx9/cover.webp",
+    "thumb": "vanta-vx9/thumb.webp",
+    "demoUrl": "vanta-vx9/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/vanta-vx9"
+  },
+  {
+    "id": "kestrel-k9",
+    "zh": {
+      "title": "KESTREL K–9 · 步枪拆解",
+      "description": "旋转模型，展开控件切换展示视图。"
+    },
+    "en": {
+      "title": "KESTREL K–9 · Interactive Model",
+      "description": "Rotate the model and show the controls to change the display."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2"
+    ],
+    "cover": "kestrel-k9/cover.webp",
+    "thumb": "kestrel-k9/thumb.webp",
+    "demoUrl": "kestrel-k9/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/kestrel-k9"
+  },
+  {
+    "id": "aurelis",
+    "zh": {
+      "title": "AURELIS · 镂空机械腕表",
+      "description": "透过蓝宝石表壳观察机芯运转。展开控件可查看背面和分解视图。"
+    },
+    "en": {
+      "title": "AURELIS · Calibre A–01",
+      "description": "Watch the movement through a sapphire case. Show the controls for the reverse and exploded views."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2"
+    ],
+    "cover": "aurelis/cover.webp",
+    "thumb": "aurelis/thumb.webp",
+    "demoUrl": "aurelis/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/aurelis"
+  },
+  {
+    "id": "halcyon",
+    "zh": {
+      "title": "HALCYON · 热带海岛",
+      "description": "在灯塔与棕榈树之间等日落。展开控件，切换天气与时间。"
+    },
+    "en": {
+      "title": "HALCYON · Tropical Island",
+      "description": "Watch the sunset over palms and a lighthouse. Show the controls to change the weather and time."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2"
+    ],
+    "cover": "halcyon/cover.webp",
+    "thumb": "halcyon/thumb.webp",
+    "demoUrl": "halcyon/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/halcyon"
   }
 ]
