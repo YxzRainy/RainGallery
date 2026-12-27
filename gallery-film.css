@@ -1,0 +1,15 @@
+:root { color-scheme: dark; background: #030506; font: 14px system-ui,sans-serif }
+body { margin: 0; overflow: hidden }
+video { display: block; width: 100vw; height: 100dvh; object-fit: contain; cursor: pointer }
+#controls {
+  position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 4px; padding: 4px 10px;
+  width: min(480px, calc(100vw - 112px)); color: white;
+  background: rgb(8 16 22 / 85%); border: 1px solid #ffffff30; border-radius: 18px;
+}
+button { color: inherit; border: 0; background: transparent; font: inherit; border-radius: 12px; cursor: pointer; touch-action: manipulation }
+#controls button { padding: 0 8px; height: 36px; white-space: nowrap }
+#controls button:hover { background: #ffffff1f }
+#seek { flex: 1; min-width: 16px; height: 28px; accent-color: #a5e8dd; cursor: pointer }
+#retry { position: fixed; top: 50%; left: 50%; translate: -50% -50%; background: #081016dd; padding: 12px 20px }
+button:focus-visible, input:focus-visible { outline: 2px solid #a5e8dd }

@@ -150,5 +150,254 @@
     "thumb": "halcyon/thumb.webp?v=361c4b062",
     "demoUrl": "halcyon/",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/halcyon"
+  },
+  {
+    "id": "pelican-ride",
+    "zh": {
+      "title": "海风骑行",
+      "description": "沿海岸骑行，在晴空、阵雨和落日之间切换。"
+    },
+    "en": {
+      "title": "Pelican Ride",
+      "description": "Ride along the coast through sunshine, a passing shower and sunset."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "Web Audio"
+    ],
+    "cover": "pelican-ride/cover.webp?v=9cab37cad",
+    "thumb": "pelican-ride/thumb.webp?v=24b85feae",
+    "demoUrl": "pelican-ride/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/pelican-ride",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "海岸迎风"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "驶向灯塔"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "雨中椰林"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "落日归途"
+      }
+    ]
+  },
+  {
+    "id": "meridian",
+    "zh": {
+      "title": "逐光五千年",
+      "description": "从金字塔下骑到长安灯市，再穿过雨夜驶向未来。"
+    },
+    "en": {
+      "title": "Meridian",
+      "description": "Ride from the pyramids to the lanterns of Chang’an, then through the rain into the future."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "Web Audio"
+    ],
+    "cover": "meridian/cover.webp?v=da5b1364a",
+    "thumb": "meridian/thumb.webp?v=c77a835cd",
+    "demoUrl": "meridian/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/meridian",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "盛唐灯市"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "金字塔下"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "雨夜街灯"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "风电新城"
+      }
+    ]
+  },
+  {
+    "id": "rainline",
+    "zh": {
+      "title": "雨线 · SU7 Ultra",
+      "description": "贴着前轮冲出隧道，看水雾沿山路散开。"
+    },
+    "en": {
+      "title": "Rainline · SU7 Ultra",
+      "description": "Follow the front wheel out of the tunnel as spray fans across the mountain road."
+    },
+    "tags": [
+      "Metal",
+      "4K",
+      "60 fps"
+    ],
+    "cover": "rainline/cover.webp?v=cce9fe875",
+    "thumb": "rainline/thumb.webp?v=22bbaa342",
+    "demoUrl": "rainline/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/rainline",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "雨中横滑"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "隧道尾灯"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "车轮破水"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "山谷远行"
+      }
+    ]
+  },
+  {
+    "id": "megacity",
+    "zh": {
+      "title": "无限巨城",
+      "description": "飞过霓虹楼群，落到高架路上的驾驶座。展开控件可切回自由飞行。"
+    },
+    "en": {
+      "title": "Infinite Brutalist Megacity",
+      "description": "Fly between neon towers and slip into the driver’s seat on the elevated road. Open the controls to switch to free flight."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL"
+    ],
+    "cover": "megacity/cover.webp?v=6ba454d81",
+    "thumb": "megacity/thumb.webp?v=6e886590c",
+    "demoUrl": "megacity/#preview",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/megacity",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "霓虹楼群"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "俯瞰巨城"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "飞越天桥"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "驾驶视角"
+      }
+    ]
+  },
+  {
+    "id": "eclipse",
+    "zh": {
+      "title": "蚀日",
+      "description": "剑格上的日轮咬合，金光沿剑脊亮起。"
+    },
+    "en": {
+      "title": "Eclipse",
+      "description": "The rings in the guard lock together and a line of gold runs along the blade."
+    },
+    "tags": [
+      "Metal",
+      "60 fps"
+    ],
+    "cover": "eclipse/cover.webp?v=70782c123",
+    "thumb": "eclipse/thumb.webp?v=f4f09db85",
+    "demoUrl": "eclipse/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/eclipse",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "巨剑蚀日"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "云间悬剑"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "金色铭文"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "剑格轮盘"
+      }
+    ]
+  },
+  {
+    "id": "frost-chi",
+    "zh": {
+      "title": "霜螭",
+      "description": "从赤热锻坯到冰蓝刀锋，银螭在护手上合拢。"
+    },
+    "en": {
+      "title": "Frost Chi",
+      "description": "Hot steel cools to an icy blue as a silver dragon coils around the guard."
+    },
+    "tags": [
+      "Metal",
+      "60 fps"
+    ],
+    "cover": "frost-chi/cover.webp?v=dbe640cec",
+    "thumb": "frost-chi/thumb.webp?v=d2dbb1b29",
+    "demoUrl": "frost-chi/",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/frost-chi",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "银螭衔珠"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "赤铁锻打"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "水中淬刃"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "寒锋出鞘"
+      }
+    ]
   }
 ]
