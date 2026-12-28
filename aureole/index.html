@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN" data-gallery-ui="hidden" data-scene="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>星核圣殿 · 熔金版 · Aureole · Molten Gold</title>
+  <meta name="description" content="双击星核，激起穿过三道轨道的粒子波。">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css?v=8d7e1d95af">
+  <link rel="stylesheet" href="../gallery-scene.css?v=8776e698b6">
+  <script defer src="../gallery-scene.js?v=1f2f6e74c8"></script>
+  <script defer src="../gallery-three.js?v=1ccd323e25"></script>
+  <script defer src="app.js?v=f3c7b7eac1"></script>
+</head>
+<body data-spectrum="gold">
+<main id="app">
+      <div id="scene-host" class="scene-host" aria-hidden="true"></div>
+
+      <div class="chrome">
+        <div class="screen-fade" aria-hidden="true"></div>
+
+        <header class="topbar">
+          <div class="brand ui-item" style="--delay: 0.1s">
+            <span class="brand-index" aria-hidden="true">I</span>
+            <div class="brand-glyph" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="3.1" fill="currentColor" />
+                <ellipse cx="24" cy="24" rx="20" ry="8.2" transform="rotate(-29 24 24)" />
+                <ellipse
+                  cx="24"
+                  cy="24"
+                  rx="17.5"
+                  ry="6.2"
+                  transform="rotate(57 24 24)"
+                  class="glyph-cold"
+                />
+                <path d="M24 1.5v4M24 42.5v4" class="glyph-ticks" />
+                <path d="M1.5 24h4M42.5 24h4" class="glyph-ticks" />
+              </svg>
+            </div>
+            <div class="brand-copy">
+              <p class="brand-kicker">CELESTIAL INSTRUMENT · Nº 001</p>
+              <h1>AUREOLE</h1>
+              <div class="brand-sub">
+                <span>星核圣殿</span>
+                <i aria-hidden="true"></i>
+                <span class="brand-sub-en">THE STAR-CORE SANCTUM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="top-meta ui-item" style="--delay: 0.28s">
+            <div class="live-status">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>REALTIME FIELD</span>
+              <span class="live-sep">/</span>
+              <span>WEBGL 2</span>
+            </div>
+            <div class="telemetry">
+              <span><b>03</b> ORBITS</span>
+              <span><b id="particle-count">80,000</b> PARTICLES</span>
+              <span><b id="spectrum-readout">AU</b> SPECTRUM</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="statement ui-item" style="--delay: 0.48s" aria-label="作品描述">
+          <span class="statement-rule" aria-hidden="true"></span>
+          <div class="statement-copy">
+            <p class="statement-cn">以黑曜石为壳，熔金为脉。<br />三道古老轨道静默环绕，<br />守护一枚沉睡的星核。</p>
+            <p class="statement-en">
+              OBSIDIAN SHELL · MOLTEN PULSE<br />
+              A QUIET MACHINE OF ORBIT AND LIGHT
+            </p>
+          </div>
+        </section>
+
+        <div class="gesture-hint ui-item" style="--delay: 0.6s" aria-hidden="true">
+          <span class="gesture-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="6.2" y="2.8" width="11.6" height="18.4" rx="5.8" />
+              <path d="M12 6.8v3.4" />
+            </svg>
+          </span>
+          <span class="gesture-desktop">拖动环绕 <i>·</i> 滚轮推进 <i>·</i> 双击发出共振</span>
+          <span class="gesture-touch">单指环绕 <i>·</i> 双指缩放 <i>·</i> 双击共振</span>
+        </div>
+
+        <section class="console ui-item" style="--delay: 0.42s" aria-label="星核控制台">
+          <div class="console-corners" aria-hidden="true"></div>
+          <div class="console-head">
+            <span class="console-label">
+              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <circle cx="6" cy="6" r="2" />
+                <circle cx="6" cy="6" r="5" opacity=".45" />
+              </svg>
+              RESONANCE CONTROL
+            </span>
+            <span class="system-status" id="system-status" aria-live="polite">
+              <i aria-hidden="true"></i>
+              <span id="status-label">STABLE</span>
+            </span>
+          </div>
+          <p class="touch-hint" aria-hidden="true">拖动环绕 · 双指缩放 · 双击释放</p>
+
+          <button
+            id="resonance-button"
+            class="resonance-button"
+            type="button"
+            aria-label="释放共振，从星核发出能量波"
+          >
+            <span class="resonance-glyph" aria-hidden="true">
+              <span class="glyph-core"></span>
+              <span class="glyph-orbit glyph-orbit-a"></span>
+              <span class="glyph-orbit glyph-orbit-b"></span>
+              <span class="glyph-pulse"></span>
+            </span>
+            <span class="resonance-copy">
+              <strong>释放共振</strong>
+              <small>RELEASE RESONANCE</small>
+            </span>
+            <span class="resonance-key" aria-hidden="true">R</span>
+          </button>
+
+          <div class="energy-control">
+            <div class="control-line">
+              <label for="energy-slider">
+                <span>能量</span>
+                <em>ENERGY</em>
+              </label>
+              <output id="energy-output" for="energy-slider">1.00</output>
+            </div>
+            <div class="range-wrap">
+              <div class="range-rail" aria-hidden="true">
+                <span id="range-fill"></span>
+              </div>
+              <input
+                id="energy-slider"
+                type="range"
+                min="20"
+                max="160"
+                value="100"
+                step="1"
+                aria-label="星核能量"
+              />
+              <div class="range-ticks" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="spectrum-control">
+            <div class="control-line">
+              <span class="control-title">光谱 <em>SPECTRUM</em></span>
+              <span class="spectrum-note" id="spectrum-note">AURUM / 熔金</span>
+            </div>
+            <div class="spectrum-grid" role="group" aria-label="光谱选择">
+              <button
+                class="spectrum-option is-active"
+                type="button"
+                data-spectrum="gold"
+                aria-pressed="true"
+              >
+                <span class="spectrum-orb" data-orb="gold" aria-hidden="true"></span>
+                <span class="spectrum-name">熔金<small>MOLTEN</small></span>
+              </button>
+              <button
+                class="spectrum-option"
+                type="button"
+                data-spectrum="ice"
+                aria-pressed="false"
+              >
+                <span class="spectrum-orb" data-orb="ice" aria-hidden="true"></span>
+                <span class="spectrum-name">冰蓝<small>GLACIER</small></span>
+              </button>
+              <button
+                class="spectrum-option"
+                type="button"
+                data-spectrum="crimson"
+                aria-pressed="false"
+              >
+                <span class="spectrum-orb" data-orb="crimson" aria-hidden="true"></span>
+                <span class="spectrum-name">绯红<small>CRIMSON</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-foot">
+            <span class="console-foot-note">AUREOLE / LIVE SIMULATION</span>
+            <div class="console-actions">
+              <button
+                id="reset-button"
+                class="icon-button"
+                type="button"
+                aria-label="重置视角"
+                title="重置视角 (0)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4.5 10.2A7.8 7.8 0 1 1 5.8 17" />
+                  <path d="M4.2 5.6v5h5" />
+                  <circle cx="12" cy="12" r="1.35" />
+                </svg>
+              </button>
+              <button
+                id="pause-button"
+                class="icon-button icon-button--label"
+                type="button"
+                aria-label="暂停动画"
+                aria-pressed="false"
+                title="暂停动画 (空格)"
+              >
+                <svg class="icon-pause" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 6.2v11.6M15 6.2v11.6" />
+                </svg>
+                <svg class="icon-play" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m9 5.8 9 6.2-9 6.2V5.8Z" />
+                </svg>
+                <span id="pause-label">暂停</span>
+              </button>
+              <button
+                id="fullscreen-button"
+                class="icon-button"
+                type="button"
+                aria-label="进入全屏"
+                title="全屏 (F)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M8.5 3.5h-5v5M15.5 3.5h5v5M8.5 20.5h-5v-5M20.5 15.5v5h-5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="loader" id="loader">
+        <div class="loader-haze" aria-hidden="true"></div>
+        <div class="loader-inner">
+          <div class="loader-glyph" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="4" class="loader-core" />
+              <circle cx="60" cy="60" r="19" class="loader-ring loader-ring-a" />
+              <ellipse cx="60" cy="60" rx="48" ry="17" class="loader-ring loader-ring-b" />
+              <ellipse
+                cx="60"
+                cy="60"
+                rx="38"
+                ry="13"
+                transform="rotate(62 60 60)"
+                class="loader-ring loader-ring-c"
+              />
+              <path d="M60 2v8M60 110v8M2 60h8M110 60h8" class="loader-ticks" />
+            </svg>
+          </div>
+          <p class="loader-kicker">CELESTIAL INSTRUMENT · Nº 001</p>
+          <p class="loader-title">AUREOLE</p>
+          <p class="loader-sub">星核圣殿 · THE STAR-CORE SANCTUM</p>
+          <div class="loader-bar">
+            <span id="loader-progress"></span>
+          </div>
+          <div class="loader-meta">
+            <span id="loader-status">正在凝聚星核</span>
+            <b id="loader-percent">00</b>
+          </div>
+        </div>
+        <p class="loader-footnote">THREE.JS / WEBGL 2 / PROCEDURAL LIGHT</p>
+      </div>
+
+      <div class="fatal" id="fatal" hidden>
+        <div class="fatal-inner">
+          <span class="fatal-mark" aria-hidden="true">◌</span>
+          <p class="fatal-kicker">SIGNAL LOST</p>
+          <h2>无法进入星核圣殿</h2>
+          <p id="fatal-message">当前浏览器不支持 WebGL 2，请更换支持硬件加速的现代浏览器。</p>
+        </div>
+      </div>
+    </main>
+  <img id="still" src="thumb.webp?v=f897de68f0" alt="" width="480" height="270" fetchpriority="high">
+  <button id="reveal" type="button" aria-label="显示控件" aria-expanded="false" aria-keyshortcuts="H">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <div id="scene-error" role="alert">未能启动 3D 场景，请检查 WebGL 2 支持后刷新页面。<br>Unable to start the scene. Check WebGL 2 support and reload.</div>
+</body>
+</html>

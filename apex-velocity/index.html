@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN" data-gallery-ui="hidden" data-scene="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>天穹回环 · APEX · Sky Circuit</title>
+  <meta name="description" content="驾驶赛车穿过晚霞中的空中回环。">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css?v=02e92d0a5e">
+  <link rel="stylesheet" href="../gallery-scene.css?v=8776e698b6">
+  <script defer src="../gallery-scene.js?v=1f2f6e74c8"></script>
+  <script defer src="../gallery-three.js?v=1ccd323e25"></script>
+  <script defer src="app.js?v=39b6c8453f"></script>
+</head>
+<body>
+<div id="app">
+    <canvas id="gl" aria-label="APEX 3D 赛车游戏画面"></canvas>
+
+    <div class="scene-grade" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="speed-vignette" id="speedFx" aria-hidden="true"></div>
+    <div class="hit-flash" id="hitFlash" aria-hidden="true"></div>
+
+
+    <section class="loading-screen" id="loadingScreen" aria-live="polite">
+      <header class="loading-head">
+        <span class="mini-mark">A</span>
+        <span>APEX MOTORWORKS</span>
+        <span class="loading-serial">BUILD 01 / 2026</span>
+      </header>
+      <div class="loading-center">
+        <div class="loading-emblem" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="loading-kicker">PROCEDURAL SKY RACING</p>
+        <h1 class="loading-title">天穹回环</h1>
+        <div class="loading-bar"><i id="loadBar"></i></div>
+        <p class="loading-status" id="loadStatus">正在构筑天空赛道…</p>
+      </div>
+      <footer class="loading-foot">
+        <span>THREE.JS / WEBGL 2</span>
+        <span>NO EXTERNAL ASSETS</span>
+        <span>HEADPHONES RECOMMENDED</span>
+      </footer>
+    </section>
+
+
+    <section class="error-screen" id="errorScreen" hidden>
+      <div class="error-card">
+        <p class="eyebrow">SYSTEM CHECK</p>
+        <h2>引擎未能点火</h2>
+        <p id="errorMessage">你的浏览器似乎不支持 WebGL 2。请开启硬件加速，或使用最新版 Chrome / Safari / Edge。</p>
+        <button class="btn primary" id="reloadBtn">重新载入</button>
+      </div>
+    </section>
+
+
+    <section class="menu-screen" id="menuScreen">
+      <div class="menu-vignette" aria-hidden="true"></div>
+      <header class="menu-nav">
+        <a class="brand-lockup" href="#" aria-label="APEX 天穹回环">
+          <span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-copy">
+            <strong>APEX</strong>
+            <small>SKYBOUND LOOP</small>
+          </span>
+        </a>
+        <div class="menu-nav-meta">
+          <span>ULTRA SKY CIRCUIT</span>
+          <i></i>
+          <span>SEASON 01</span>
+        </div>
+        <div class="menu-nav-actions">
+          <button class="text-btn" id="helpBtn" type="button">赛道说明 <span>＋</span></button>
+          <button class="text-btn sound-btn" id="soundToggleMenu" type="button" aria-pressed="true"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sound-label">声音 开</span></button>
+        </div>
+      </header>
+
+      <div class="menu-main">
+        <div class="eyebrow-row">
+          <span class="eyebrow">ULTRA SKY CIRCUIT <i></i> SEASON 01</span>
+          <span class="menu-coordinate">34° 09' N / 118° 24' W</span>
+        </div>
+
+        <div class="title-lockup">
+          <span class="title-ghost" aria-hidden="true">APEX</span>
+          <h1 class="game-title">
+            <span class="title-cn">天穹回环</span>
+            <span class="title-en">SKYBOUND<br />LOOP</span>
+          </h1>
+          <p class="title-index"><span>01</span> / EXTREME ALTITUDE RUN</p>
+        </div>
+
+        <p class="menu-lead">在云海之上，把重力当成最后一个弯道。<br />穿越断桥与垂直回环，跑完这条没有退路的天空赛道。</p>
+
+        <div class="menu-cta-row">
+          <button class="start-btn" id="startBtn" type="button">
+            <span class="start-btn-arrow" aria-hidden="true"></span>
+            <span class="start-btn-copy"><small>START ENGINE</small>开始挑战</span>
+            <span class="start-btn-key">ENTER</span>
+          </button>
+          <button class="ghost-btn" id="menuHelpBtn" type="button">如何驾驶</button>
+        </div>
+
+        <div class="menu-data">
+          <div class="data-cell">
+            <span>赛道长度</span>
+            <strong id="menuLength">1.68<small>KM</small></strong>
+          </div>
+          <div class="data-cell">
+            <span>检查点</span>
+            <strong id="menuCheckpoints">06</strong>
+          </div>
+          <div class="data-cell">
+            <span>极限落差</span>
+            <strong>58<small>M</small></strong>
+          </div>
+          <div class="data-cell accent">
+            <span>个人最佳</span>
+            <strong id="menuBest">--:--.---</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-showcase">
+        <div class="showcase-line" aria-hidden="true"></div>
+        <div class="showcase-copy">
+          <span class="showcase-index">CIRCUIT FEATURES</span>
+          <ol>
+            <li><b>01</b><span>连续弯道</span><small>THE S-BENDS</small></li>
+            <li><b>02</b><span>断桥飞跃</span><small>BROKEN SKYBRIDGE</small></li>
+            <li><b>03</b><span>垂直回环</span><small>360° VERTIGO LOOP</small></li>
+            <li><b>04</b><span>空中跳台</span><small>AERO KICKER</small></li>
+          </ol>
+        </div>
+        <div class="showcase-mark" aria-hidden="true">360°</div>
+      </div>
+
+      <footer class="menu-footer">
+        <div class="control-strip" aria-label="键盘操作">
+          <span class="control-label">DRIVE</span>
+          <span class="key-group"><kbd>W</kbd><kbd>S</kbd> 油门 / 刹车</span>
+          <span class="key-group"><kbd>A</kbd><kbd>D</kbd> 转向</span>
+          <span class="key-group"><kbd>SPACE</kbd> 漂移</span>
+          <span class="key-group"><kbd>SHIFT</kbd> 氮气</span>
+          <span class="key-group"><kbd>R</kbd> 重置</span>
+          <span class="key-group"><kbd>ESC</kbd> 暂停</span>
+        </div>
+        <span class="menu-foot-touch">触屏 · 左右转向 / GAS 油门 / BRAKE 刹车 / DRIFT 漂移 / N₂O 氮气</span>
+        <span class="menu-foot-note">BUILT IN THREE.JS · BEST EXPERIENCED IN LANDSCAPE</span>
+      </footer>
+    </section>
+
+
+    <section class="hud" id="raceHud" aria-label="比赛信息">
+      <div class="race-progress"><i id="raceProgressFill"></i></div>
+      <header class="race-top">
+        <div class="hud-brand">
+          <span class="hud-brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <div>
+            <strong>APEX</strong>
+            <span>天穹回环</span>
+          </div>
+        </div>
+        <div class="timer-block">
+          <div class="timer-label"><span>ELAPSED</span><i></i><span id="timerState">LIVE</span></div>
+          <div class="race-timer" id="raceTimer">00:00.000</div>
+          <div class="timer-best">PERSONAL BEST <b id="raceBest">--:--.---</b></div>
+        </div>
+        <div class="hud-top-actions">
+          <button class="icon-btn" id="soundToggleHud" type="button" aria-label="开关声音" aria-pressed="true">
+            <span class="sound-bars"><i></i><i></i><i></i></span>
+          </button>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停">
+            <span class="pause-glyph"><i></i><i></i></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="hud-left">
+        <div class="sector-tag">
+          <span>SECTOR</span>
+          <b id="zoneEnglish">S-BENDS</b>
+          <i></i>
+        </div>
+        <div class="checkpoint-summary">
+          <span class="cp-kicker">CHECKPOINT</span>
+          <div class="cp-count"><b id="cpCurrent">01</b><span>/ <i id="cpTotal">06</i></span></div>
+          <div class="cp-track" id="cpTicks" aria-hidden="true"></div>
+          <span class="cp-next" id="cpNextLabel">NEXT · S-BENDS</span>
+        </div>
+        <div class="run-stats">
+          <div><span>TOP SPEED</span><b id="statTopSpeed">000</b><small>KM/H</small></div>
+          <div><span>DRIFT</span><b id="statDrift">0.0</b><small>SEC</small></div>
+        </div>
+      </div>
+
+      <aside class="map-card">
+        <header>
+          <span>SKY CIRCUIT / 01</span>
+          <span id="mapPercent">0%</span>
+        </header>
+        <div class="map-wrap">
+          <svg id="minimap" viewBox="0 0 220 160" role="img" aria-label="赛道小地图"></svg>
+          <span class="map-north" aria-hidden="true">N</span>
+        </div>
+        <footer>
+          <span><i class="legend-dot active"></i>你</span>
+          <span><i class="legend-dot cp"></i>检查点</span>
+          <span><i class="legend-dot finish"></i>终点</span>
+        </footer>
+      </aside>
+
+      <aside class="speed-card">
+        <div class="speed-head">
+          <span>VELOCITY</span>
+          <span id="tractionLabel">ASPHALT</span>
+        </div>
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 280 196" aria-hidden="true">
+            <defs>
+              <linearGradient id="gaugeStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffb37a" />
+                <stop offset="55%" stop-color="#ff713e" />
+                <stop offset="100%" stop-color="#f5e8cf" />
+              </linearGradient>
+              <filter id="needleGlow" x="-100%" y="-100%" width="300%" height="300%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <path class="gauge-base" id="gaugeArc" d="" />
+            <path class="gauge-fill" id="gaugeFill" d="" pathLength="1" />
+            <g class="gauge-ticks" id="gaugeTicks"></g>
+            <g class="needle-group" id="needleGroup">
+              <line class="needle-line" x1="140" y1="118" x2="74" y2="184" />
+              <circle class="needle-hub" cx="140" cy="118" r="7" />
+            </g>
+          </svg>
+          <div class="speed-readout">
+            <span class="speed-value" id="speedValue">000</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="gear-readout">GEAR <b id="gearValue">N</b></div>
+        </div>
+        <div class="speed-footer">
+          <div class="boost-meta">
+            <span>N₂O</span>
+            <b id="boostLabel">READY</b>
+          </div>
+          <div class="boost-bar" id="boostBar" aria-hidden="true"></div>
+        </div>
+        <div class="drive-mode">
+          <span class="mode-pill" id="driftBadge">DRIFT</span>
+          <span class="mode-pill air" id="airBadge">AIRBORNE</span>
+          <span class="mode-pill boost" id="boostBadge">NITRO</span>
+        </div>
+      </aside>
+
+      <div class="notification-wrap" id="notificationWrap" aria-live="polite">
+        <div class="zone-flash" id="zoneFlash">
+          <span id="zoneFlashKicker">SECTOR 01</span>
+          <b id="zoneFlashTitle">连续弯道</b>
+          <small id="zoneFlashEn">THE S-BENDS</small>
+        </div>
+        <div class="checkpoint-flash" id="checkpointFlash">
+          <span>CHECKPOINT CLEARED</span>
+          <b id="checkpointFlashTitle">CP 01</b>
+          <small id="checkpointFlashTime">00:12.340</small>
+        </div>
+        <div class="system-pill" id="systemPill">TRACK BOOST</div>
+      </div>
+
+      <div class="bottom-hints">
+        <span><kbd>SPACE</kbd> 漂移</span>
+        <span><kbd>SHIFT</kbd> 氮气</span>
+        <span><kbd>R</kbd> 重置至检查点</span>
+        <span><kbd>ESC</kbd> 暂停</span>
+      </div>
+    </section>
+
+
+    <div class="countdown" id="countdown" aria-live="assertive">
+      <div class="countdown-ring" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="countdown-kicker">LIGHTS OUT</span>
+      <div class="countdown-number" id="countdownNumber">3</div>
+      <span class="countdown-sub" id="countdownSub">HOLD THROTTLE</span>
+    </div>
+
+
+    <section class="crash-notice" id="crashNotice" aria-live="assertive">
+      <div class="crash-stripe" aria-hidden="true"></div>
+      <span class="crash-kicker">CONTROL LOST</span>
+      <b>车辆失控</b>
+      <p id="crashReason">未能抵达落点</p>
+      <button class="btn compact" id="resetNowBtn" type="button">重置到检查点 <kbd>R</kbd></button>
+      <div class="crash-timer"><i id="crashTimerFill"></i></div>
+      <small>AUTO RECOVERY</small>
+    </section>
+
+
+    <section class="overlay pause-overlay" id="pauseScreen">
+      <div class="pause-panel">
+        <div class="panel-kicker"><span>RUN SUSPENDED</span><i></i><span>SESSION 01</span></div>
+        <h2>暂停</h2>
+        <p>速度不会等你。准备好继续了吗？</p>
+        <div class="pause-actions">
+          <button class="btn primary" id="resumeBtn" type="button">继续驾驶 <span>ESC</span></button>
+          <button class="btn" id="restartBtnPause" type="button">重新开始</button>
+          <button class="btn quiet" id="quitBtn" type="button">返回标题</button>
+        </div>
+        <div class="pause-stats">
+          <span>当前用时 <b id="pauseTime">00:00.000</b></span>
+          <span>检查点 <b id="pauseCp">0 / 6</b></span>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="overlay finish-overlay" id="finishScreen">
+      <div class="finish-confetti" id="confetti" aria-hidden="true"></div>
+      <div class="finish-panel">
+        <div class="finish-head">
+          <span>APEX / SKYBOUND LOOP</span>
+          <span id="finishBadge">RUN COMPLETE</span>
+        </div>
+        <div class="finish-main">
+          <div class="finish-copy">
+            <p class="eyebrow">ALL CHECKPOINTS VERIFIED</p>
+            <h2><span>终点</span><small>FINISH</small></h2>
+            <div class="finish-time" id="finishTime">00:00.000</div>
+            <div class="finish-best" id="finishBestLine">PERSONAL BEST <b>--:--.---</b></div>
+            <div class="finish-actions">
+              <button class="btn primary" id="retryBtn" type="button">再跑一次 <span>↻</span></button>
+              <button class="btn quiet" id="menuBtn" type="button">返回标题</button>
+            </div>
+          </div>
+          <div class="finish-side">
+            <div class="finish-section-head"><span>SPLITS</span><span>06 CP</span></div>
+            <div class="finish-splits" id="finishSplits"></div>
+            <div class="finish-stats">
+              <div><span>TOP SPEED</span><b id="finishTopSpeed">000<small>KM/H</small></b></div>
+              <div><span>DRIFT TIME</span><b id="finishDrift">0.0<small>SEC</small></b></div>
+              <div><span>CONTACTS</span><b id="finishContacts">0</b></div>
+            </div>
+            <p class="finish-verified"><i></i> 6 / 6 检查点通过 · 终点判定完成</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="overlay help-overlay" id="helpScreen">
+      <div class="help-panel">
+        <header>
+          <span class="eyebrow">DRIVER BRIEFING</span>
+          <button class="close-btn" id="closeHelpBtn" type="button" aria-label="关闭说明">×</button>
+        </header>
+        <h2>如何跑完天穹回环</h2>
+        <div class="help-content">
+          <div class="help-block">
+            <h3>驾驶</h3>
+            <p><kbd>W</kbd> / <kbd>↑</kbd> 油门，<kbd>S</kbd> / <kbd>↓</kbd> 刹车，<kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 手动转向。</p>
+            <p class="manual-hint">无自动驾驶、无自动转向：起步、过弯和回正都需要手动操作。</p>
+            <p><kbd>SPACE</kbd> 漂移：降低抓地力，用更夸张的角度咬住弯心。</p>
+            <p><kbd>SHIFT</kbd> 氮气：消耗 N₂O，极速从 263 提升到 327 km/h。漂移可以回收氮气。</p>
+          </div>
+          <div class="help-block">
+            <h3>赛道</h3>
+            <p>累计 6 个检查点后冲过终点线才算完赛。撞上护栏会损失速度；错过断桥或跳台落点会触发失控，自动回到上一个检查点。</p>
+            <p>断桥与跳台前的发光加速带会把车速抬到安全起跳速度。保持方向，冲上去。</p>
+            <p>垂直回环不需要额外操作，但入环速度不足会损失大量时间。提前蓄速。</p>
+          </div>
+          <div class="help-block">
+            <h3>界面</h3>
+            <p><kbd>R</kbd> 重置至检查点，<kbd>ESC</kbd> 暂停，<kbd>M</kbd> 开关声音。</p>
+            <p>触屏设备：左右按钮转向，<b>GAS</b> 油门、<b>BRAKE</b> 刹车，<b>DRIFT</b> 漂移，<b>N₂O</b> 氮气。</p>
+            <p>计时从绿灯开始。个人最佳成绩会保存在当前浏览器。</p>
+          </div>
+        </div>
+        <div class="help-actions">
+          <button class="btn primary" id="helpStartBtn" type="button">了解，准备出发</button>
+          <button class="btn quiet" id="helpCloseBtn2" type="button">返回</button>
+        </div>
+      </div>
+    </section>
+
+
+    <div class="touch-controls" id="touchControls" aria-label="触屏驾驶控制">
+      <div class="touch-steer">
+        <button class="touch-btn steer left" data-control="left" type="button" aria-label="左转"><span>‹</span></button>
+        <button class="touch-btn steer right" data-control="right" type="button" aria-label="右转"><span>›</span></button>
+      </div>
+      <div class="touch-aux">
+        <button class="touch-btn aux drift" data-control="drift" type="button"><span>DRIFT</span><small>漂移</small></button>
+        <button class="touch-btn aux boost" data-control="boost" type="button"><span>N₂O</span></button>
+      </div>
+      <div class="touch-pedals">
+        <button class="touch-btn pedal brake" data-control="brake" type="button"><span>BRAKE</span><small>刹车</small></button>
+        <button class="touch-btn pedal gas" data-control="throttle" type="button"><span>GAS</span><small>油门</small></button>
+      </div>
+    </div>
+
+    <div class="rotate-hint" aria-hidden="true">
+      <span>↻</span>
+      <b>横屏驾驶体验更佳</b>
+      <small>LANDSCAPE RECOMMENDED</small>
+    </div>
+  </div>
+  <img id="still" src="thumb.webp?v=f8c56b0227" alt="" width="480" height="270" fetchpriority="high">
+  <button id="reveal" type="button" aria-label="显示控件" aria-expanded="false" aria-keyshortcuts="H">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <div id="scene-error" role="alert">未能启动 3D 场景，请检查 WebGL 2 支持后刷新页面。<br>Unable to start the scene. Check WebGL 2 support and reload.</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-gallery-ui="hidden" data-scene="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>月夜森林 · Moonlit Forest</title>
+  <meta name="description" content="沿着溪流走近月光下亮着暖灯的小木屋。">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css?v=f47a523082">
+  <link rel="stylesheet" href="../gallery-scene.css?v=8776e698b6">
+  <script defer src="../gallery-scene.js?v=1f2f6e74c8"></script>
+  <script defer src="../gallery-three.js?v=1ccd323e25"></script>
+  <script defer src="app.js?v=7280ddfa5d"></script>
+</head>
+<body data-weather="night">
+<canvas id="scene"></canvas>
+
+<div id="stats" aria-hidden="true"></div>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="moon-mark"><span></span></div>
+    <h1>月夜森林</h1>
+    <p class="loader-tip" id="loader-tip">铺开夜色</p>
+    <div class="loader-track"><div id="loader-bar"></div></div>
+    <p class="loader-note" id="loader-note">Moonlit Forest · A walkable fairytale</p>
+  </div>
+</div>
+
+
+
+
+<header class="hud hud-top">
+  <div class="brand">
+    <div class="brand-en">MOONLIT&nbsp;FOREST</div>
+    <h1>月夜森林</h1>
+    <p>在月光与萤火之间，沿着碎石小径走到那间亮着灯的木屋。</p>
+  </div>
+  <div class="hint">
+    <span class="dot"></span>
+    <span>拖拽环视 · 滚轮远近 · 点击木屋、溪水与发光蘑菇</span>
+  </div>
+</header>
+
+<nav id="modes" aria-label="天气与时间">
+  <button data-mode="night" class="active"><em>月夜</em><i>Moonlit</i></button>
+  <button data-mode="starry"><em>星空</em><i>Starry</i></button>
+  <button data-mode="rain"><em>雨夜</em><i>Rain</i></button>
+  <button data-mode="dawn"><em>清晨</em><i>Dawn</i></button>
+</nav>
+
+<button id="tour" aria-label="沉浸式预览">
+  <span class="tour-icon" aria-hidden="true"></span>
+  <em>沉浸预览</em>
+  <i>P</i>
+</button>
+
+<div id="tour-ui" aria-hidden="true">
+  <div class="tour-row">
+    <span class="tour-mode" id="tour-mode">月夜</span>
+    <span class="tour-step" id="tour-step">01 / 13</span>
+  </div>
+  <div class="tour-track"><i id="tour-bar"></i></div>
+  <div class="tour-exit">Esc 或点击画面退出</div>
+</div>
+
+<footer class="hud hud-bottom">
+  <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span>
+  <span class="sep">切换天气</span>
+  <span class="kbd">P</span><span class="sep">沉浸预览</span>
+  <span class="kbd">H</span><span class="sep">隐藏界面</span>
+</footer>
+  <img id="still" src="thumb.webp?v=f95e9678d5" alt="" width="480" height="270" fetchpriority="high">
+  <button id="reveal" type="button" aria-label="显示控件" aria-expanded="false" aria-keyshortcuts="H">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <div id="scene-error" role="alert">未能启动 3D 场景，请检查 WebGL 2 支持后刷新页面。<br>Unable to start the scene. Check WebGL 2 support and reload.</div>
+</body>
+</html>

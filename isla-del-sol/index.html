@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN" data-gallery-ui="hidden" data-scene="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>暮色群岛 · Isla del Sol</title>
+  <meta name="description" content="看灯塔在落日、暴雨和月光中亮起。">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css?v=972dba9cdb">
+  <link rel="stylesheet" href="../gallery-scene.css?v=8776e698b6">
+  <script defer src="../gallery-scene.js?v=1f2f6e74c8"></script>
+  <script defer src="../gallery-three.js?v=1ccd323e25"></script>
+  <script defer src="app.js?v=47c88f7404"></script>
+</head>
+<body data-weather="sunny">
+<main id="app">
+      <div id="scene-host" class="scene-host"></div>
+      <div class="interface">
+        <div class="top-scrim" aria-hidden="true"></div>
+        <div class="bottom-scrim" aria-hidden="true"></div>
+
+        <header class="top-ui">
+          <div class="brand reveal ui-hideable" style="--delay: 0.08s">
+            <p class="brand-kicker"><span class="kicker-line"></span>REALTIME PROCEDURAL LANDSCAPE</p>
+            <h1>暮色群岛<span class="title-mark">.</span></h1>
+            <div class="brand-meta">
+              <span>ISLA DEL SOL</span>
+              <i></i>
+              <span>潮汐与灯火，皆为实时生成</span>
+            </div>
+          </div>
+
+          <div class="top-right">
+            <div class="weather-readout reveal ui-hideable" style="--delay: 0.18s">
+              <div class="weather-readout-head">
+                <span id="weather-mood" class="weather-mood">GOLDEN HOUR</span>
+                <span class="status-dot"></span>
+                <span id="weather-name" class="weather-name">晴天</span>
+              </div>
+              <p id="weather-sub" class="weather-sub">金色黄昏</p>
+              <div class="metrics">
+                <div class="metric">
+                  <span class="metric-label">WIND</span>
+                  <span class="metric-value"><b id="wind-value">12</b><small>kn</small></span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric">
+                  <span class="metric-label">TIDE</span>
+                  <span class="metric-value"><b id="depth-value">9.4</b><small>m</small></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ui-actions reveal" style="--delay: 0.2s">
+              <button
+                id="audio-toggle"
+                class="icon-button audio-button"
+                type="button"
+                aria-label="开启环境音乐"
+                aria-pressed="false"
+                title="开启环境音乐 (M)"
+              >
+                <span class="audio-icon" aria-hidden="true">
+                  <svg class="sound-off" viewBox="0 0 24 24">
+                    <path d="M4 9.2v5.6h3.6l4.8 4.1V5.1L7.6 9.2H4Z" />
+                    <path d="M16.3 9.4 20.7 14M20.7 9.4l-4.4 4.6" />
+                  </svg>
+                  <svg class="sound-on" viewBox="0 0 24 24">
+                    <path d="M4 9.2v5.6h3.6l4.8 4.1V5.1L7.6 9.2H4Z" />
+                    <path d="M16.2 8.7a4.7 4.7 0 0 1 0 6.6M18.9 5.9a8.6 8.6 0 0 1 0 12.2" />
+                  </svg>
+                </span>
+                <span class="audio-label" id="audio-label">开启音乐</span>
+                <span class="audio-pulse" aria-hidden="true"></span>
+              </button>
+              <button
+                id="fullscreen-button"
+                class="icon-button"
+                type="button"
+                aria-label="进入全屏"
+                title="全屏 (F)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" />
+                </svg>
+              </button>
+              <button
+                id="ui-toggle"
+                class="icon-button"
+                type="button"
+                aria-label="隐藏界面"
+                title="隐藏界面 (H)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.5 12s3.5-6.2 9.5-6.2S21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" />
+                  <circle cx="12" cy="12" r="2.7" />
+                </svg>
+              </button>
+              <span id="audio-callout" class="audio-callout">♪ 点击开启环境音乐</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="interaction-hint reveal ui-hideable" style="--delay: 0.5s">
+          <div class="mouse-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="5.5" y="2.5" width="13" height="19" rx="6.5" />
+              <path d="M12 7v3" />
+            </svg>
+          </div>
+          <div class="hint-copy">
+            <p class="desktop-hint">拖动旋转视角 <span>·</span> 滚轮缩放 <span>·</span> 右键平移</p>
+            <p class="touch-hint">单指旋转视角 <span>·</span> 双指缩放</p>
+            <p class="hint-shortcuts">1 / 2 / 3 切换天气 <span>·</span> M 声音 <span>·</span> R 重置视角 <span>·</span> H 隐藏界面</p>
+          </div>
+        </div>
+
+        <div class="weather-dock reveal ui-hideable" style="--delay: 0.4s">
+          <div class="dock-heading">
+            <span>ATMOSPHERE</span>
+            <i></i>
+          </div>
+          <nav class="weather-options" aria-label="天气切换">
+            <button
+              class="weather-button is-active"
+              type="button"
+              data-weather="sunny"
+              aria-pressed="true"
+              aria-label="切换到晴天"
+            >
+              <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.1" />
+                <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" />
+              </svg>
+              <span class="weather-button-copy">
+                <b>晴天</b>
+                <small>GOLDEN HOUR</small>
+              </span>
+            </button>
+            <button
+              class="weather-button"
+              type="button"
+              data-weather="storm"
+              aria-pressed="false"
+              aria-label="切换到暴雨"
+            >
+              <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.3 15.6a4 4 0 0 1-.1-8 5.3 5.3 0 0 1 10.2.8 3.5 3.5 0 0 1 1 6.9" />
+                <path d="M8.4 18.1l-.7 2.1M12.2 18.1l-.7 2.1M16 18.1l-.7 2.1" />
+              </svg>
+              <span class="weather-button-copy">
+                <b>暴雨</b>
+                <small>STORM FRONT</small>
+              </span>
+            </button>
+            <button
+              class="weather-button"
+              type="button"
+              data-weather="night"
+              aria-pressed="false"
+              aria-label="切换到夜晚"
+            >
+              <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.6 15.5A8.2 8.2 0 0 1 8.4 4.3 8.5 8.5 0 1 0 19.6 15.5Z" />
+                <path d="M17.2 4.1l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5Z" />
+              </svg>
+              <span class="weather-button-copy">
+                <b>夜晚</b>
+                <small>MOONLIT NIGHT</small>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="credits reveal ui-hideable" style="--delay: 0.55s">
+          <span>THREE.JS</span>
+          <i></i>
+          <span>PROCEDURAL OCEAN</span>
+          <i></i>
+          <span>NO EXTERNAL ASSETS</span>
+        </div>
+      </div>
+
+      <section id="loader" class="loader" aria-live="polite" aria-label="场景加载">
+        <div class="loader-atmosphere" aria-hidden="true">
+          <div class="loader-sun"></div>
+          <div class="loader-horizon"></div>
+          <div class="loader-wave wave-a"></div>
+          <div class="loader-wave wave-b"></div>
+          <div class="loader-wave wave-c"></div>
+        </div>
+        <div class="loader-content">
+          <p class="loader-kicker">A REALTIME WEBGL EXPERIENCE</p>
+          <h2>暮色群岛</h2>
+          <p class="loader-copy">一座由代码生成的、会呼吸的热带海岛</p>
+          <div class="loader-track" aria-hidden="true">
+            <span id="loader-progress"></span>
+          </div>
+          <p id="loader-status" class="loader-status">正在铺开海平线</p>
+          <p id="loader-error" class="loader-error" role="alert" hidden></p>
+        </div>
+        <p class="loader-footnote">WAVES · PALMS · LIGHTHOUSE · GOLDEN LIGHT</p>
+      </section>
+
+      <noscript>
+        <div class="no-script">请启用 JavaScript 以进入实时 3D 海岛场景。</div>
+      </noscript>
+    </main>
+  <img id="still" src="thumb.webp?v=aefcee99a6" alt="" width="480" height="270" fetchpriority="high">
+  <button id="reveal" type="button" aria-label="显示控件" aria-expanded="false" aria-keyshortcuts="H">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <div id="scene-error" role="alert">未能启动 3D 场景，请检查 WebGL 2 支持后刷新页面。<br>Unable to start the scene. Check WebGL 2 support and reload.</div>
+</body>
+</html>

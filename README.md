@@ -19,6 +19,11 @@
 | [<img src="./eclipse/thumb.webp" width="240" alt="蚀日">](./eclipse/) | **[蚀日](./eclipse/)**<br>Eclipse<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/eclipse/) · [演示代码](./eclipse/index.html) |
 | [<img src="./frost-chi/thumb.webp" width="240" alt="霜螭">](./frost-chi/) | **[霜螭](./frost-chi/)**<br>Frost Chi<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/frost-chi/) · [演示代码](./frost-chi/index.html) |
 | [<img src="./qian-ji/thumb.webp" width="240" alt="千机伞落回湖面，远山间的云层散开">](./qian-ji/) | **[千机](./qian-ji/)**<br>Qian Ji<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/qian-ji/) · [源码](./qian-ji/source/src/) |
+| [<img src="./isla-del-sol/thumb.webp" width="240" alt="暮色群岛">](./isla-del-sol/) | **[暮色群岛](./isla-del-sol/)**<br>Isla del Sol<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/isla-del-sol/) · [场景代码](./isla-del-sol/app.js) |
+| [<img src="./raincore/thumb.webp" width="240" alt="雨核 · 霓虹雨城">](./raincore/) | **[雨核 · 霓虹雨城](./raincore/)**<br>Raincore · Neon Rain City<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/raincore/) · [场景代码](./raincore/app.js) |
+| [<img src="./aureole/thumb.webp" width="240" alt="星核圣殿 · 熔金版">](./aureole/) | **[星核圣殿 · 熔金版](./aureole/)**<br>Aureole · Molten Gold<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/aureole/) · [场景代码](./aureole/app.js) |
+| [<img src="./moonlit-forest/thumb.webp" width="240" alt="月夜森林">](./moonlit-forest/) | **[月夜森林](./moonlit-forest/)**<br>Moonlit Forest<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/moonlit-forest/) · [场景代码](./moonlit-forest/app.js) |
+| [<img src="./apex-velocity/thumb.webp" width="240" alt="天穹回环">](./apex-velocity/) | **[天穹回环](./apex-velocity/)**<br>APEX · Sky Circuit<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/apex-velocity/) · [场景代码](./apex-velocity/app.js) |
 | [<img src="./bunker-001/thumb.webp" width="240" alt="掌心金光">](./bunker-001/) | **[绝密地堡 001 · 负手凌云](./bunker-001/)**<br>Bunker 001 · Ascension<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/bunker-001/) · [场景代码](./bunker-001/app.js) |
 | [<img src="./abyss-dragon/thumb.webp" width="240" alt="刀锋与龙眼">](./abyss-dragon/) | **[渊墟黑龙 · 万年苏醒](./abyss-dragon/)**<br>Abyssal Dragon · Awakening<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/abyss-dragon/) · [场景代码](./abyss-dragon/app.js) |
 | [<img src="./su7-ultra/thumb.webp" width="240" alt="车手特写">](./su7-ultra/) | **[SU7 Ultra · 奶龙竞速](./su7-ultra/)**<br>SU7 Ultra · Race Day<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/su7-ultra/) · [场景代码](./su7-ultra/app.js) |
@@ -26,6 +31,8 @@
 | [<img src="./awakening-vi/thumb.webp" width="240" alt="空中交锋">](./awakening-vi/) | **[机械神明 · 觉醒 Ⅵ](./awakening-vi/)**<br>Mechanical Deity · Awakening VI<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/awakening-vi/) · [场景代码](./awakening-vi/app.js) |
 
 ## 播放与操作
+
+《暮色群岛》到《天穹回环》这五件作品共用 [Three.js](./gallery-three.js) 和 [画面控制脚本](./gallery-scene.js)，按 16∶9 显示，默认静音并收起界面。独立打开时按 `H` 或点画面右上角显示控件，在雨宙里也可以用画框的控件开关。切走页面或将画面移出视口会暂停渲染。
 
 最后五部短片共用 [cinema](./cinema/) 播放器。点击封面播放，默认静音。按 `M` 开关音效，按 `H` 收放进度条，按 `R` 重播。项目页列有各自的镜头和动作快捷键。
 

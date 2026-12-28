@@ -1,0 +1,48 @@
+html { background:#050608!important; color-scheme:dark }
+body { position:fixed!important; inset:0; margin:auto!important; overflow:hidden!important; contain:strict; touch-action:none }
+body #app { height:100%; min-height:0 }
+body canvas { outline:none }
+body > canvas#scene { width:100%!important; height:100%!important }
+[data-gallery-ui="hidden"] :is(.interface,.chrome,.legend,.controls,body > header,body > footer,#tour,#tour-ui,#modes,#stats,#raceHud,#crashNotice,#countdown,#menuScreen,#touchControls,.rotate-hint,.overlay),
+body :is(#loader,#loadingScreen,#ui-toggle,#audio-callout,#error,.rotate-hint) { display:none!important }
+#reveal { position:absolute; top:0;right:0;z-index:9999;cursor:pointer;border:0;background:none;padding:10px;opacity:0;
+  display:grid;place-items:center; width:44px;height:44px;color:white;touch-action:manipulation }
+#reveal[hidden] {display:none}
+#reveal svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;filter:drop-shadow(0 0 2px #000)}
+#reveal:focus-visible {opacity:1;outline:2px solid #eee;outline-offset:-4px}
+@media (hover:hover) { #reveal:hover { opacity:1 } }
+#scene-error {display:none}
+[data-scene="failed"] #scene-error {display:grid;place-items:center;position:absolute;z-index:99999;inset:0;background:#101113;color:white;font:15px system-ui;text-align:center;padding:1rem}
+body {container-type:size}
+#reveal[aria-expanded="true"] {right:calc(50% - 22px); opacity:1}
+@container (max-height:380px) {
+  body > .legend, body > footer, body > .hud, body > header .brand,
+  #app :is(.statement,.topbar,.gesture-hint,.brand,.interaction-hint,.console-head,.console-foot-note),
+  #raceHud :is(.map-card,.speed-card,.hud-left,.bottom-hints,.timer-label,.timer-best) {display:none!important}
+  body > header {height:48px!important;border:0!important;justify-content:flex-end!important}
+  body > .controls {bottom:9px!important;max-width:94%;height:41px!important}
+  body #tour {top:9px;bottom:auto;left:10px;right:auto;transform:none;margin:0}
+  body #modes {bottom:9px;max-width:96%}
+  body #modes button {width:22cqw;min-width:0}
+  body .chrome .console {
+    position:absolute;display:grid;grid-template-columns:1fr 1fr;
+    align-items:center;row-gap:4px;column-gap:10px;left:50%;right:auto;top:auto;
+    bottom:8px;translate:-50% 0;transform:none!important;max-height:calc(100cqh - 50px);
+    width:min(440px,96cqw);padding:8px 10px;overflow:auto
+  }
+  .chrome .console :is(.resonance-button,.spectrum-control,.energy-control,.console-foot) {margin:0;padding:0;min-width:0;width:100%;border:0}
+  .chrome .console :is(.resonance-key,.resonance-glyph,.control-line,.spectrum-name small,.spectrum-orb,.resonance-copy small) {display:none}
+  .chrome .console .resonance-button {min-height:32px;height:32px;display:flex;justify-content:center;background:#ffffff12}
+  .chrome .console .resonance-copy strong {font-size:13px}
+  .chrome .spectrum-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .chrome .console .spectrum-option {min-height:31px;height:31px;padding:2px;justify-content:center}
+  .chrome .console .spectrum-name {font-size:11px}
+  .chrome .console-foot,.chrome .console-actions {display:flex;justify-content:space-around;width:100%}
+  .chrome .console-actions button {padding:0 5px;min-width:32px;min-height:32px}
+  #app :is(.pause-panel,.finish-panel,.help-panel) {max-height:calc(100cqh - 22px);overflow-y:auto}
+  #raceHud .race-timer {font-size:17px}
+  #touchControls .touch-btn {width:clamp(39px,12cqw,54px);height:clamp(39px,12cqw,54px);min-height:0}
+  #touchControls .touch-aux {bottom:66px;flex-direction:row;gap:5px}
+}
+#still {display:none}
+[data-scene="loading"] #still {display:block;position:absolute;inset:0;z-index:9999;width:100%;height:100%;object-fit:contain;background:#050608;pointer-events:none}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" data-gallery-ui="hidden" data-scene="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>雨核 · 霓虹雨城 · Raincore · Neon Rain City</title>
+  <meta name="description" content="转动玻璃球，看雨滴沿着楼群滑落。">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css?v=9a3e8da0d7">
+  <link rel="stylesheet" href="../gallery-scene.css?v=8776e698b6">
+  <script defer src="../gallery-scene.js?v=1f2f6e74c8"></script>
+  <script defer src="../gallery-three.js?v=1ccd323e25"></script>
+  <script defer src="app.js?v=43ab8d3a68"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13.6"/><ellipse cx="18" cy="18" rx="6.2" ry="13.6" transform="rotate(39 18 18)"/><path d="M3.5 24.5c7 1.4 26-7.3 29.2-14.3M13.4 19.8l8.6-4.4"/><circle cx="28.1" cy="8.8" r="2" fill="currentColor"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+<symbol id="fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="rain" viewBox="0 0 24 24"><path d="M17 14h1a3.5 3.5 0 0 0 .1-7 5.7 5.7 0 0 0-10.7-.4A3.8 3.8 0 0 0 7 14h1m2-1-2 4m7-4-2 4m-1 1-1 2m7-5-1 2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.4 7M4 4v6h6"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 12V7a1.3 1.3 0 0 1 2.6 0v4-6a1.3 1.3 0 0 1 2.6 0v6-5a1.3 1.3 0 0 1 2.6 0v6-3a1.3 1.3 0 0 1 2.6 0v5c0 6-3 7-6 7-2 0-3.4-1-4.6-2.5L4 14a1.3 1.3 0 0 1 2-1.7l2 2z"/></symbol>
+</defs></svg>
+<header><div class="brand"><svg><use href="#logo"/></svg><b>RAINCORE</b><i></i><span>雨核</span></div>
+<div class="tools"><button id="audio" title="开启雨声" aria-label="开启雨声" aria-pressed="false"><svg><use href="#mute"/></svg></button><button id="full" title="全屏" aria-label="全屏"><svg><use href="#fullscreen"/></svg></button></div></header>
+<main id="scene" tabindex="0" aria-label="旋转霓虹雨城玻璃球。方向键旋转，加减键缩放，Home 键复位。"></main>
+<section class="legend"><div class="live"><span></span><b id="liveText">LIVE SIMULATION</b></div><h1>霓虹雨城</h1><p>Neon Rain City</p>
+<div class="telemetry"><div><span>降雨</span><strong id="rainName">暴雨</strong></div><div><span>倾角</span><strong id="angle">0°</strong></div></div></section>
+<div class="controls"><button id="pause" class="transport" title="暂停模拟" aria-label="暂停模拟" aria-pressed="false"><svg><use href="#pause"/></svg></button><div class="divider"></div><label for="intensity"><svg><use href="#rain"/></svg><span>雨量</span></label><input id="intensity" type="range" min="0" max="100" value="78" aria-label="雨量"><output id="percent" for="intensity">78%</output><div class="divider"></div><button id="reset" class="reset" title="复位视角" aria-label="复位视角"><svg><use href="#reset"/></svg></button></div>
+<footer><span><svg><use href="#hand"/></svg> 拖动旋转 <i></i> <span id="zoomHelp">滚轮缩放</span></span></footer>
+<div id="error" hidden></div>
+  <img id="still" src="thumb.webp?v=410d20d627" alt="" width="480" height="270" fetchpriority="high">
+  <button id="reveal" type="button" aria-label="显示控件" aria-expanded="false" aria-keyshortcuts="H">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <div id="scene-error" role="alert">未能启动 3D 场景，请检查 WebGL 2 支持后刷新页面。<br>Unable to start the scene. Check WebGL 2 support and reload.</div>
+</body>
+</html>

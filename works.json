@@ -635,6 +635,204 @@
     ]
   },
   {
+    "id": "isla-del-sol",
+    "zh": {
+      "title": "暮色群岛",
+      "description": "看灯塔在落日、暴雨和月光中亮起。"
+    },
+    "en": {
+      "title": "Isla del Sol",
+      "description": "Orbit a palm-covered island at sunset, in a storm or by moonlight."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
+    ],
+    "renderer": "webgl2",
+    "preload": [],
+    "cover": "isla-del-sol/cover.webp?v=b0dcc0cc48",
+    "thumb": "isla-del-sol/thumb.webp?v=aefcee99a6",
+    "demoUrl": "isla-del-sol/?v=77d09f1dc3",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/isla-del-sol",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "落日"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "暴雨"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "月光"
+      }
+    ]
+  },
+  {
+    "id": "raincore",
+    "zh": {
+      "title": "雨核 · 霓虹雨城",
+      "description": "转动玻璃球，看雨滴沿着楼群滑落。"
+    },
+    "en": {
+      "title": "Raincore · Neon Rain City",
+      "description": "Tilt a glass globe and watch rain fall between the neon towers."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
+    ],
+    "renderer": "webgl2",
+    "preload": [],
+    "cover": "raincore/cover.webp?v=36c1dede22",
+    "thumb": "raincore/thumb.webp?v=410d20d627",
+    "demoUrl": "raincore/?v=b275afc165",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/raincore",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "霓虹雨城"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "倾斜的街区"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "雨中楼顶"
+      }
+    ]
+  },
+  {
+    "id": "aureole",
+    "zh": {
+      "title": "星核圣殿 · 熔金版",
+      "description": "双击星核，激起穿过三道轨道的粒子波。"
+    },
+    "en": {
+      "title": "Aureole · Molten Gold",
+      "description": "Double-click the core to send a pulse of stardust through three orbits."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL"
+    ],
+    "renderer": "webgl2",
+    "preload": [],
+    "cover": "aureole/cover.webp?v=6ecf8abec6",
+    "thumb": "aureole/thumb.webp?v=f897de68f0",
+    "demoUrl": "aureole/?v=674a6cb07f",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/aureole",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "熔金"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "冰蓝"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "绯红"
+      }
+    ]
+  },
+  {
+    "id": "moonlit-forest",
+    "zh": {
+      "title": "月夜森林",
+      "description": "沿着溪流走近月光下亮着暖灯的小木屋。"
+    },
+    "en": {
+      "title": "Moonlit Forest",
+      "description": "Follow the creek to a lamplit cabin in the moonlit woods."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL"
+    ],
+    "renderer": "webgl2",
+    "preload": [],
+    "cover": "moonlit-forest/cover.webp?v=51756ba0fc",
+    "thumb": "moonlit-forest/thumb.webp?v=f95e9678d5",
+    "demoUrl": "moonlit-forest/?v=84f36aa8ca",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/moonlit-forest",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "月下木屋"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "星空"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "清晨"
+      }
+    ]
+  },
+  {
+    "id": "apex-velocity",
+    "zh": {
+      "title": "天穹回环",
+      "description": "驾驶赛车穿过晚霞中的空中回环。"
+    },
+    "en": {
+      "title": "APEX · Sky Circuit",
+      "description": "Race through a sky-high loop against the setting sun."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
+    ],
+    "renderer": "webgl2",
+    "preload": [],
+    "cover": "apex-velocity/cover.webp?v=50e4c1e147",
+    "thumb": "apex-velocity/thumb.webp?v=f8c56b0227",
+    "demoUrl": "apex-velocity/?v=833ae4ae95",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/apex-velocity",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "发车"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "空中赛道"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "弯道火花"
+      }
+    ]
+  },
+  {
     "id": "bunker-001",
     "zh": {
       "title": "绝密地堡 001 · 负手凌云",
