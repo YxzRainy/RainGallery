@@ -349,7 +349,8 @@ var tunnels = [[42.4, 57.2], [74.9, 90.35]].map((pair) => pair.map(station));
 var finish = station(lineBeat) + 2.26;
 var roof = (b) => smooth(9.68, 21.82, b);
 var opening = (b) => smooth(1.08, 9.12, b);
-var throttle = (b) => sample([[0, 0], [23.28, 0], [24.19, 0.72], [25.85, 0.72], [26.4, 0.14], [27.44, 1], [33, 1], [34, 0.53], [35.15, 0.92], [36.35, 0.74], [37, 1], [49, 1], [52, 0.56], [53.4, 0.93], [55, 0.71], [56, 1], [62, 1], [65, 0.6], [67, 0.92], [68, 0.8], [69, 1], [74, 1], [76.9, 0.17], [78, 0.69], [79, 0.94], [80.6, 0.68], [82, 0.95], [82.8, 0.8], [83.55, 0.66], [84.04, 1], [119, 1]], b);
+var throttleCurve = [[0, 0], [23.28, 0], [24.19, 0.72], [25.85, 0.72], [26.4, 0.14], [27.44, 1], [33, 1], [34, 0.53], [35.15, 0.92], [36.35, 0.74], [37, 1], [49, 1], [52, 0.56], [53.4, 0.93], [55, 0.71], [56, 1], [62, 1], [65, 0.6], [67, 0.92], [68, 0.8], [69, 1], [74, 1], [76.9, 0.17], [78, 0.69], [79, 0.94], [80.6, 0.68], [82, 0.95], [82.8, 0.8], [83.55, 0.66], [84.04, 1], [119, 1]];
+var throttle = (b) => sample(throttleCurve, b);
 var slides = [
   [31.35, 34.42, 35.8, 37.9, 0.22],
   [51.2, 52.9, 53.7, 55.85, -0.18],
@@ -359,6 +360,7 @@ var slides = [
 function drift(b) {
   let a = 0;
   for (const [start, peak, hold, end, angle] of slides) {
+    if (b <= start - 0.72 || b >= end + 1.29) continue;
     const slip = smooth(start, peak, b) - smooth(hold, end, b);
     a += angle * (slip * (1 + 0.095 * Math.sin((b - peak) * 3.14) - 0.12 * smooth(peak, hold, b)) - 0.14 * (smooth(start - 0.72, start - 0.21, b) - smooth(start - 0.21, start + 0.3, b)) - 0.13 * (smooth(end - 0.21, end + 0.41, b) - smooth(end + 0.41, end + 1.29, b)));
   }
@@ -467,7 +469,7 @@ function pipes(scene2) {
 }
 function rubber(scene2) {
   const m = new MeshBasicMaterial({ color: 460555, transparent: true, vertexColors: true, depthWrite: false, side: DoubleSide });
-  const strips = [-1, 1].map((side) => {
+  const strips = Array.from({ length: 2 }, () => {
     const g = new PlaneGeometry(1, 1, 1, 79), pos = g.attributes.position;
     const cols = new BufferAttribute(new Float32Array(160 * 4), 4);
     g.setAttribute("color", cols);
@@ -475,25 +477,26 @@ function rubber(scene2) {
     o.frustumCulled = false;
     o.renderOrder = -1;
     scene2.add(o);
-    return { side, pos, cols, o };
+    return { pos, cols, o, point: [0, 0], next: [0, 0] };
   });
   return (path, b) => {
-    for (const { side, pos, cols, o } of strips) {
-      o.visible = b >= 28;
-      if (!o.visible) continue;
-      for (let i = 0; i < 80; i++) {
-        const t = i * 0.038, a = b - t / beat;
-        const [x, z] = path.trail(t, side), [u, v] = path.trail(t + 0.01, side);
+    for (const { o } of strips) o.visible = b >= 28;
+    if (b < 28) return;
+    for (let i = 0; i < 80; i++) {
+      const t = i * 0.038, a = b - t / beat;
+      path.trail(t, strips[0].point, strips[1].point);
+      path.trail(t + 0.01, strips[0].next, strips[1].next);
+      const opacity = Math.min(0.81, Math.abs(drift(a)) * 1.98 + 0.46 * (smooth(28, 28.7, a) - smooth(30.4, 31.1, a))) * (1 - smooth(2.08, 3, t));
+      for (const { pos, cols, point: [x, z], next: [u, v] } of strips) {
         const k = 0.164 / (Math.hypot(x - u, z - v) || 1);
-        const opacity = Math.min(0.81, Math.abs(drift(a)) * 1.98 + 0.46 * (smooth(28, 28.7, a) - smooth(30.4, 31.1, a))) * (1 - smooth(2.08, 3, t));
         for (let j = 0; j < 2; j++) {
           const e = k * (j * 2 - 1);
           pos.setXYZ(i * 2 + j, x + (z - v) * e, -4e-3, z + (u - x) * e);
           cols.setXYZW(i * 2 + j, 1, 1, 1, opacity);
         }
       }
-      pos.needsUpdate = cols.needsUpdate = true;
     }
+    for (const { pos, cols } of strips) pos.needsUpdate = cols.needsUpdate = true;
   };
 }
 
@@ -564,10 +567,15 @@ function highway(b) {
     const [X3, Z3] = offset(station2, across);
     return [...transform(X3, Z3), heading(station2) - yaw];
   }
-  function trail(t, side) {
+  // Both rear tyres share the same pose. Write both contact points per sample.
+  function trail(t, left, right) {
     const h = pose(Math.max(0, b - t / beat));
     const [X3, Z3] = transform(h.x, h.y), a = h.yaw - yaw;
-    return [X3 + 1.62 * cos(a) + side * 0.96 * sin(a), Z3 - 1.62 * sin(a) + side * 0.96 * cos(a)];
+    const ca = cos(a), sa = sin(a), cx = X3 + 1.62 * ca, cz = Z3 - 1.62 * sa;
+    left[0] = cx - 0.96 * sa;
+    left[1] = cz - 0.96 * ca;
+    right[0] = cx + 0.96 * sa;
+    right[1] = cz + 0.96 * ca;
   }
   return { x, y, yaw, steer, wheelAngle, bend, slip, slide, point, trail, drift: lane(b - 0.95) - lane(b), c, s };
 }
@@ -617,7 +625,7 @@ function garage(scene2) {
     batches.set(m, list2);
   }
   function sign(str, x, y, z, rotation, w, h, colour) {
-    const canvas = document.createElement("canvas");
+    const canvas = Reel.canvas ? new OffscreenCanvas(1, 1) : document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = Math.round(1024 * h / w);
     const c = canvas.getContext("2d");
@@ -1042,20 +1050,24 @@ function wake(scene2) {
     period: i < 170 ? 0.62 + 0.23 * rnd() : 0.22 + 0.27 * rnd(),
     strength: 0.51 + 0.74 * rnd()
   }));
+  const traces = Array.from({ length: 2 }, () => Array.from({ length: 52 }, () => [0, 0, 0]));
   return (time, speed2, path, sun, { exposed, wind: crosswind }, [rx, rz, angle]) => {
     day.value = +sun;
     mesh.visible = speed2 > 1;
     if (!mesh.visible) return;
     const b = time / beat;
-    const traces = [-1, 1].map((side) => Array.from({ length: 52 }, (_, i) => {
+    for (let i = 0; i < traces[0].length; i++) {
       const age = i / 60, at = b - age / beat;
-      const [x, z] = path.trail(age, side);
-      const track2 = abs(lane(at) + side * 0.96);
-      const seam = exp(-(((track2 - width / 2) / 0.36) ** 2));
+      path.trail(age, traces[0][i], traces[1][i]);
+      const lateral = lane(at);
       const launch = exp(-(((at - 29.6) / 1.35) ** 2));
       const scrub = abs(drift(at)) * (0.63 + 0.37 * throttle(at));
-      return [x, z, 0.046 + 0.68 * exposed + 0.49 * seam + 1.94 * launch + (7.7 - 3.65 * smooth2(76, 79, at)) * scrub + 0.28 * sat(abs(path.slip) * 10) + 0.22 * sat(abs(path.bend) / 16)];
-    }));
+      for (let j = 0; j < 2; j++) {
+        const track2 = abs(lateral + (j ? 0.96 : -0.96));
+        const seam = exp(-(((track2 - width / 2) / 0.36) ** 2));
+        traces[j][i][2] = 0.046 + 0.68 * exposed + 0.49 * seam + 1.94 * launch + (7.7 - 3.65 * smooth2(76, 79, at)) * scrub + 0.28 * sat(abs(path.slip) * 10) + 0.22 * sat(abs(path.bend) / 16);
+      }
+    }
     const fade = smooth2(1, 5, speed2), wind = smooth2(10, 68, speed2);
     let n = 0;
     for (const { side, offset: offset2, spread, lift, twist, grain, period, strength } of motes) {
@@ -1659,7 +1671,7 @@ function instruments(car2) {
     if (/^(Tachometer|Equaliser)/.test(o.name)) o.visible = false;
   });
   function screen(w, h, x, y, z, tilt) {
-    const canvas = document.createElement("canvas");
+    const canvas = Reel.canvas ? new OffscreenCanvas(1, 1) : document.createElement("canvas");
     canvas.width = 960;
     canvas.height = Math.round(960 * h / w);
     const tex = new CanvasTexture(canvas);
@@ -2334,16 +2346,16 @@ function optics(renderer2, scene2, camera2) {
 
 // film.js
 var $ = (id) => document.getElementById(id);
-var stage = $("stage");
+var stage = Reel.size || $("stage");
 var S = (a, b, t) => MathUtils.smoothstep(t, a, b);
-var renderer = new WebGLRenderer({ powerPreference: "high-performance", alpha: false });
+var renderer = new WebGLRenderer({ canvas: Reel.canvas, powerPreference: "high-performance", alpha: false });
 var scene = new Scene();
 var camera = new PerspectiveCamera(26, 16 / 9, 0.02, 990);
 camera.zoom = camera.aspect / 2.14;
 var list = { model: "gt.glb", driver: "../cinema/yellow-v4.glb", sky: "evening.hdr", fleet: "fleet.bin", rival: "vespero.glb" };
 var data2 = {};
 await Promise.all(Object.entries(list).map(async ([id, url]) => {
-  const response = await fetch(url);
+  const response = await fetch(new URL(url, import.meta.url));
   if (!response.ok) throw Error(url + " " + response.status);
   data2[id] = await response.arrayBuffer();
 }));
@@ -2432,9 +2444,9 @@ var dust = wake(scene);
 var rain = rainfall(scene);
 var studio = scenery(scene, sky2, materials);
 var draw = optics(renderer, scene, camera);
-stage.prepend(renderer.domElement);
+if (!Reel.canvas) stage.prepend(renderer.domElement);
 function resize() {
-  const w = Math.min(1248, Math.max(2, Math.round(stage.clientWidth * Math.min(1.5, devicePixelRatio))));
+  const w = Math.min(1248, Math.max(2, Math.round(stage.clientWidth * Math.min(1.5, Reel.size?.devicePixelRatio || devicePixelRatio))));
   renderer.setSize(w, Math.round(w / camera.aspect), false);
 }
 function emit(n, c, k) {
@@ -2450,18 +2462,16 @@ function render(seconds) {
   const { b, start, speed: speed2, rpm, dist, insert, cabin, travelRate } = shot(camera, t, path);
   const roof2 = roof(b);
   mixer.setTime(84 * roof2 / 12);
-  for (const name of rest) {
-    const ob = byName(name);
+  for (const ob of rest) {
     ob.position.copy(ob.userData.home);
     ob.quaternion.copy(ob.userData.rotation);
   }
   const u = b * 100, j = Math.floor(u), spin = slipDistance[j] + (u - j) * (slipDistance[j + 1] - slipDistance[j]);
   wheels.forEach(({ o, origin, side }, i) => o.quaternion.copy(origin).multiply(q.setFromAxisAngle(zAxis, side * (dist + (i > 1 ? spin : 0)) / 0.395)));
   const steer = path.steer;
-  for (const [i, side] of [[0, 1], [1, -1]]) {
-    const k = Math.tan(path.wheelAngle);
-    byName(i ? "Steer_FR" : "Steer_FL").rotation.y = Math.atan(k / (1 - side * 0.28 * k));
-  }
+  const k = Math.tan(path.wheelAngle);
+  steerLeft.rotation.y = Math.atan(k / (1 - 0.28 * k));
+  steerRight.rotation.y = Math.atan(k / (1 + 0.28 * k));
   wheel.quaternion.setFromAxisAngle(axis, -steer);
   pedal.rotation.z = -0.36 * throttle(b);
   footLight.intensity = insert ? 0.128 : 0;
@@ -2488,16 +2498,17 @@ function render(seconds) {
   fleet(b, dist, path, camera);
   draw(travelRate, 1, t, redPose, strength, path.slide);
 }
-var rest = ["Hood", "Fuel", "Door_L", "Door_R", "Steer_FL", "Steer_FR", "Stay_L", "Stay_R", "Ram_L", "Ram_R", "Seat_L", "Seat_R"];
-for (const n of rest) {
-  const o = byName(n);
+var steerLeft = byName("Steer_FL"), steerRight = byName("Steer_FR");
+var rest = ["Hood", "Fuel", "Door_L", "Door_R", "Steer_FL", "Steer_FR", "Stay_L", "Stay_R", "Ram_L", "Ram_R", "Seat_L", "Seat_R"].map(byName);
+for (const o of rest) {
   o.userData.home = o.position.clone();
   o.userData.rotation = o.quaternion.clone();
 }
-// Prepare the garage, tunnel traffic and sunset reflections while the cover is visible.
-// Three generates a filtered environment map the first time each light probe is used.
+// Keep both sunset views. The exit at 47.5 needs the tunnel materials, but the
+// rival is out of frame there. At 55.12 both cars and the finish gate are in
+// view, so the rival's four sunset shader variants are ready before playback.
 resize();
-for (const shotTime of [2.61, 31.8, 43.17, 47.5]) {
+for (const shotTime of [2.61, 31.8, 47.5, 55.12]) {
   render(shotTime);
   await new Promise(requestAnimationFrame);
 }
