@@ -774,11 +774,11 @@
     ],
     "renderer": "webgl2",
     "preload": [
-      "app.js?v=c80bdef703"
+      "app.js?v=1087ac841e"
     ],
     "cover": "vanta-gt/cover.webp?v=e58a2c9b0",
     "thumb": "vanta-gt/thumb.webp?v=ae6a70538",
-    "demoUrl": "vanta-gt/?v=7d66baf7ed",
+    "demoUrl": "vanta-gt/?v=0f17aa7196",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/vanta-gt",
     "stills": [
       {

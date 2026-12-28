@@ -2494,4 +2494,11 @@ for (const n of rest) {
   o.userData.home = o.position.clone();
   o.userData.rotation = o.quaternion.clone();
 }
+// Prepare the garage, tunnel traffic and sunset reflections while the cover is visible.
+// Three generates a filtered environment map the first time each light probe is used.
+resize();
+for (const shotTime of [2.61, 31.8, 43.17, 47.5]) {
+  render(shotTime);
+  await new Promise(requestAnimationFrame);
+}
 Reel.mount({ duration: 60, frame: render, resize, keys: { j: (r) => r.seek(13.1, true) } });
