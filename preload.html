@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'">
+<title>RainGallery</title>
+<script>
+  // Warm the HTTP cache in the same browser partition as the embedded work.
+  // No scene scripts, audio or canvases run here.
+  async function prepare() {
+    const id = location.hash.slice(1)
+    if (parent === window || !/^[\w-]+$/.test(id)) return
+    const options = { priority: 'low', mode: 'same-origin', redirect: 'error' }
+    const response = await fetch('./works.json', options)
+    const work = (await response.json()).find(item => item.id === id && item.published !== false)
+    if (!Array.isArray(work?.preload)) return
+    const page = new URL(work.demoUrl, location.href)
+    if (page.origin !== location.origin || page.pathname !== new URL('./' + id + '/', location.href).pathname) return
+    // Browsers may cache frame navigations separately. Only prefetch subresources.
+    const resources = []
+    for (const file of work.preload.slice(0,12)) {
+      const path = new URL(file, page)
+      if (path.origin !== page.origin || !path.pathname.startsWith(new URL('.', location.href).pathname)) continue
+      if (/\.(?:js|css|webp|glb|hdr|jpeg|wasm|bin)$/.test(path.pathname)) resources.push(path)
+    }
+    await Promise.allSettled(resources.map(async url => {
+      const response = await fetch(url, options)
+      if (response.ok) await response.body?.pipeTo(new WritableStream())
+    }))
+  }
+  if (parent !== window) prepare().catch(() => {}).finally(() => parent.postMessage('rainverse:warmed','*'))
+</script>

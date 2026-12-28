@@ -651,7 +651,13 @@
       "Web Audio"
     ],
     "renderer": "webgl2",
-    "preload": [],
+    "preload": [
+      "style.css?v=972dba9cdb",
+      "../gallery-scene.css?v=8776e698b6",
+      "../gallery-scene.js?v=1f2f6e74c8",
+      "../gallery-three.js?v=1ccd323e25",
+      "app.js?v=47c88f7404"
+    ],
     "cover": "isla-del-sol/cover.webp?v=b0dcc0cc48",
     "thumb": "isla-del-sol/thumb.webp?v=aefcee99a6",
     "demoUrl": "isla-del-sol/?v=77d09f1dc3",
@@ -691,7 +697,13 @@
       "Web Audio"
     ],
     "renderer": "webgl2",
-    "preload": [],
+    "preload": [
+      "style.css?v=9a3e8da0d7",
+      "../gallery-scene.css?v=8776e698b6",
+      "../gallery-scene.js?v=1f2f6e74c8",
+      "../gallery-three.js?v=1ccd323e25",
+      "app.js?v=43ab8d3a68"
+    ],
     "cover": "raincore/cover.webp?v=36c1dede22",
     "thumb": "raincore/thumb.webp?v=410d20d627",
     "demoUrl": "raincore/?v=b275afc165",
@@ -730,7 +742,13 @@
       "GLSL"
     ],
     "renderer": "webgl2",
-    "preload": [],
+    "preload": [
+      "style.css?v=8d7e1d95af",
+      "../gallery-scene.css?v=8776e698b6",
+      "../gallery-scene.js?v=1f2f6e74c8",
+      "../gallery-three.js?v=1ccd323e25",
+      "app.js?v=f3c7b7eac1"
+    ],
     "cover": "aureole/cover.webp?v=6ecf8abec6",
     "thumb": "aureole/thumb.webp?v=f897de68f0",
     "demoUrl": "aureole/?v=674a6cb07f",
@@ -769,7 +787,13 @@
       "GLSL"
     ],
     "renderer": "webgl2",
-    "preload": [],
+    "preload": [
+      "style.css?v=f47a523082",
+      "../gallery-scene.css?v=8776e698b6",
+      "../gallery-scene.js?v=1f2f6e74c8",
+      "../gallery-three.js?v=1ccd323e25",
+      "app.js?v=7280ddfa5d"
+    ],
     "cover": "moonlit-forest/cover.webp?v=51756ba0fc",
     "thumb": "moonlit-forest/thumb.webp?v=f95e9678d5",
     "demoUrl": "moonlit-forest/?v=84f36aa8ca",
@@ -809,7 +833,13 @@
       "Web Audio"
     ],
     "renderer": "webgl2",
-    "preload": [],
+    "preload": [
+      "style.css?v=02e92d0a5e",
+      "../gallery-scene.css?v=8776e698b6",
+      "../gallery-scene.js?v=1f2f6e74c8",
+      "../gallery-three.js?v=1ccd323e25",
+      "app.js?v=39b6c8453f"
+    ],
     "cover": "apex-velocity/cover.webp?v=50e4c1e147",
     "thumb": "apex-velocity/thumb.webp?v=f8c56b0227",
     "demoUrl": "apex-velocity/?v=833ae4ae95",
