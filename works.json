@@ -590,5 +590,48 @@
         "label": "寒锋出鞘"
       }
     ]
+  },
+  {
+    "id": "qian-ji",
+    "zh": {
+      "title": "千机",
+      "description": "千机伞在雷云间变换十二种形态。云开后，伞尖落回湖面。"
+    },
+    "en": {
+      "title": "Qian Ji",
+      "description": "The mechanical umbrella takes twelve forms in the storm. As the clouds part, its tip touches the lake."
+    },
+    "tags": [
+      "Three.js",
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
+    ],
+    "cover": "qian-ji/cover.webp?v=ccbf1fa2d",
+    "thumb": "qian-ji/thumb.webp?v=f211d58f1",
+    "demoUrl": "qian-ji/?v=54e28668b8",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/qian-ji/source/src",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "云开归湖"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "small-1.webp",
+        "label": "开伞成盾"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "small-2.webp",
+        "label": "雷中战镰"
+      },
+      {
+        "image": "view-3.webp",
+        "thumbnail": "small-3.webp",
+        "label": "双剑交锋"
+      }
+    ]
   }
 ]

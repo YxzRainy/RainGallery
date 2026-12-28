@@ -9,10 +9,10 @@ import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const require=createRequire(import.meta.url)
 const {build}=require('esbuild')
-const projects=['aurelis','kestrel-k9','vanta-vx9','starwhale','halcyon','world-tree']
+const projects=['aurelis','kestrel-k9','vanta-vx9','starwhale','halcyon','world-tree','qian-ji']
 for (const id of projects) {
   if (process.argv.length>2 && !process.argv.slice(2).includes(id)) continue
-  const alias=id==='kestrel-k9'?{three:process.env.LEGACY_THREE || 'three-legacy'}:{}
+  const alias=['kestrel-k9','qian-ji'].includes(id)?{three:process.env.LEGACY_THREE || 'three-legacy'}:{}
   const result = await build({
     entryPoints:[id+'/source/src/main.js'],bundle:true,format:'iife',minify:true,
     write:false,alias,target:'es2020',charset:'utf8',legalComments:'inline',

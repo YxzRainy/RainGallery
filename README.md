@@ -18,23 +18,24 @@
 | [<img src="./megacity/thumb.webp" width="240" alt="无限巨城">](./megacity/) | **[无限巨城](./megacity/)**<br>Infinite Brutalist Megacity<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/megacity/#preview) · [演示代码](./megacity/index.html) |
 | [<img src="./eclipse/thumb.webp" width="240" alt="蚀日">](./eclipse/) | **[蚀日](./eclipse/)**<br>Eclipse<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/eclipse/) · [演示代码](./eclipse/index.html) |
 | [<img src="./frost-chi/thumb.webp" width="240" alt="霜螭">](./frost-chi/) | **[霜螭](./frost-chi/)**<br>Frost Chi<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/frost-chi/) · [演示代码](./frost-chi/index.html) |
+| [<img src="./qian-ji/thumb.webp" width="240" alt="千机伞落回湖面，远山间的云层散开">](./qian-ji/) | **[千机](./qian-ji/)**<br>Qian Ji<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/qian-ji/) · [源码](./qian-ji/source/src/) |
 
 ## 播放与操作
 
-在[雨宙代码画廊](https://rainxen.cn/code)选择作品，点「运行」进入演示。14 件作品默认静音、收起工具栏。点右上角的小喇叭或按 `M` 切换声音，点右下角的眼睛或按 `H` 显示和隐藏工具栏。使用快捷键前，先点一下作品让它获得键盘焦点。
+在[雨宙代码画廊](https://rainxen.cn/code)选择作品，点「运行」进入演示。15 件作品默认静音、收起工具栏。点右上角的小喇叭或按 `M` 切换声音，点右下角的眼睛或按 `H` 显示和隐藏工具栏。使用快捷键前，先点一下作品让它获得键盘焦点。
 
 <details>
 <summary>本地预览与添加作品</summary>
 
 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开[本地画廊](http://127.0.0.1:8000/)。预览无需安装依赖。
 
-六件 Three.js 作品的源码位于各自的 `source/src` 目录。首次构建先运行 `npm install`，之后可用 `npm run bundle -- aurelis` 单独打包腕表，或用 `npm run bundle` 更新全部六件作品。空间站和工业井直接维护各自的 HTML。`studio-player.js` 和 `studio-player.css` 管理这八件作品的通用图标和面板。
+七件 Three.js 作品的源码位于各自的 `source/src` 目录。首次构建先运行 `npm install`，之后可用 `npm run bundle -- aurelis` 单独打包腕表，或用 `npm run bundle` 更新全部七件作品。空间站和工业井直接维护各自的 HTML。`studio-player.js` 和 `studio-player.css` 管理前八件作品的通用图标和面板。
 
 1. 每件作品放在独立目录，包含演示入口 `index.html`、封面 `cover.webp`、列表缩略图 `thumb.webp` 和作品页 `README.md`。可参考[天空中的世界树](./world-tree/)。
 2. 在上表添加一行。缩略图和标题都链接到作品目录，作品页展示完整封面，点击大图进入演示。
 3. 在 [works.json](./works.json) 添加唯一的 `id`、中英文标题和说明、标签、封面、缩略图、演示路径和源码链接。雨宙按清单顺序展示作品。更新入口时，记得把 `demoUrl` 中的 `v` 更新为入口文件 SHA-256 的前 10 位，保留原有的片段标识。
 4. 全部演示共用 [gallery-minimal.js](./gallery-minimal.js) 和 [gallery-minimal.css](./gallery-minimal.css)。普通嵌入和独立页面都显示两枚开关。只有当外层播放器指定 `embed=rainverse` 时，才由外层接管工具栏开关。前八件作品通过 [gallery-controls.js](./gallery-controls.js) 接收这类消息，其他作品通过 `gallery-minimal.js` 的 `data-ui` 指定控件。
-5. 声音开关优先连接原有的声音按钮或影片音轨。无原声的场景通过 [gallery-ambience.js](./gallery-ambience.js) 在首次开启时生成环境声。《逐光五千年》的 `meridian/mix.js` 是原声的离线缓存，仅在开启声音时加载。若修改 `score.js`，需同步更新缓存或移除旧缓存，演示也可直接用原始合成器播放。
+5. 声音开关优先连接原有的声音按钮或影片音轨。无原声的场景通过 [gallery-ambience.js](./gallery-ambience.js) 在首次开启时生成环境声。《逐光五千年》的 `meridian/mix.js` 是原声的离线缓存，仅在开启声音时加载。《千机》的 `qian-ji/samples.js` 保留原声采样，开启声音后按当前片长合成。若修改《逐光五千年》的 `score.js`，需同步更新缓存或移除旧缓存，演示也可直接用原始合成器播放。
 6. 在手机和电脑上分别展开、收起控件。确认右下角有足够的点击空间，画面不会重置，再测试独立入口。
 
 GitHub Pages 从 `main` 分支的根目录发布。更换在线画廊的首页作品时同步更新根目录的 `index.html`。
