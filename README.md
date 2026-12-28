@@ -19,10 +19,17 @@
 | [<img src="./eclipse/thumb.webp" width="240" alt="蚀日">](./eclipse/) | **[蚀日](./eclipse/)**<br>Eclipse<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/eclipse/) · [演示代码](./eclipse/index.html) |
 | [<img src="./frost-chi/thumb.webp" width="240" alt="霜螭">](./frost-chi/) | **[霜螭](./frost-chi/)**<br>Frost Chi<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/frost-chi/) · [演示代码](./frost-chi/index.html) |
 | [<img src="./qian-ji/thumb.webp" width="240" alt="千机伞落回湖面，远山间的云层散开">](./qian-ji/) | **[千机](./qian-ji/)**<br>Qian Ji<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/qian-ji/) · [源码](./qian-ji/source/src/) |
+| [<img src="./bunker-001/thumb.webp" width="240" alt="掌心金光">](./bunker-001/) | **[绝密地堡 001 · 负手凌云](./bunker-001/)**<br>Bunker 001 · Ascension<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/bunker-001/) · [场景代码](./bunker-001/app.js) |
+| [<img src="./abyss-dragon/thumb.webp" width="240" alt="刀锋与龙眼">](./abyss-dragon/) | **[渊墟黑龙 · 万年苏醒](./abyss-dragon/)**<br>Abyssal Dragon · Awakening<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/abyss-dragon/) · [场景代码](./abyss-dragon/app.js) |
+| [<img src="./su7-ultra/thumb.webp" width="240" alt="车手特写">](./su7-ultra/) | **[SU7 Ultra · 奶龙竞速](./su7-ultra/)**<br>SU7 Ultra · Race Day<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/su7-ultra/) · [场景代码](./su7-ultra/app.js) |
+| [<img src="./vanta-gt/thumb.webp" width="240" alt="车库眨眼">](./vanta-gt/) | **[VANTA GT · 向晚](./vanta-gt/)**<br>VANTA GT · Dusk<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/vanta-gt/) · [场景代码](./vanta-gt/app.js) |
+| [<img src="./awakening-vi/thumb.webp" width="240" alt="空中交锋">](./awakening-vi/) | **[机械神明 · 觉醒 Ⅵ](./awakening-vi/)**<br>Mechanical Deity · Awakening VI<br><br>[在线体验](https://yxzrainy.github.io/RainGallery/awakening-vi/) · [场景代码](./awakening-vi/app.js) |
 
 ## 播放与操作
 
-在[雨宙代码画廊](https://rainxen.cn/code)选择作品，点「运行」进入演示。15 件作品默认静音、收起工具栏。点右上角的小喇叭或按 `M` 切换声音，点右下角的眼睛或按 `H` 显示和隐藏工具栏。使用快捷键前，先点一下作品让它获得键盘焦点。
+最后五部短片共用 [cinema](./cinema/) 播放器。点击封面播放，默认静音。按 `M` 开关音效，按 `H` 收放进度条，按 `R` 重播。项目页列有各自的镜头和动作快捷键。
+
+在[雨宙代码画廊](https://rainxen.cn/code)选择作品，点「运行」进入演示。前 15 件作品默认静音、收起工具栏。点右上角的小喇叭或按 `M` 切换声音，点右下角的眼睛或按 `H` 显示和隐藏工具栏。使用快捷键前，先点一下作品让它获得键盘焦点。
 
 <details>
 <summary>本地预览与添加作品</summary>
@@ -34,7 +41,7 @@
 1. 每件作品放在独立目录，包含演示入口 `index.html`、封面 `cover.webp`、列表缩略图 `thumb.webp` 和作品页 `README.md`。可参考[天空中的世界树](./world-tree/)。
 2. 在上表添加一行。缩略图和标题都链接到作品目录，作品页展示完整封面，点击大图进入演示。
 3. 在 [works.json](./works.json) 添加唯一的 `id`、中英文标题和说明、标签、封面、缩略图、演示路径和源码链接。雨宙按清单顺序展示作品。更新入口时，记得把 `demoUrl` 中的 `v` 更新为入口文件 SHA-256 的前 10 位，保留原有的片段标识。
-4. 全部演示共用 [gallery-minimal.js](./gallery-minimal.js) 和 [gallery-minimal.css](./gallery-minimal.css)。普通嵌入和独立页面都显示两枚开关。只有当外层播放器指定 `embed=rainverse` 时，才由外层接管工具栏开关。前八件作品通过 [gallery-controls.js](./gallery-controls.js) 接收这类消息，其他作品通过 `gallery-minimal.js` 的 `data-ui` 指定控件。
+4. 前 15 件演示共用 [gallery-minimal.js](./gallery-minimal.js) 和 [gallery-minimal.css](./gallery-minimal.css)。普通嵌入和独立页面都显示两枚开关。只有当外层播放器指定 `embed=rainverse` 时，才由外层接管工具栏开关。前八件作品通过 [gallery-controls.js](./gallery-controls.js) 接收这类消息，其他作品通过 `gallery-minimal.js` 的 `data-ui` 指定控件。
 5. 声音开关优先连接原有的声音按钮或影片音轨。无原声的场景通过 [gallery-ambience.js](./gallery-ambience.js) 在首次开启时生成环境声。《逐光五千年》的 `meridian/mix.js` 是原声的离线缓存，仅在开启声音时加载。《千机》的 `qian-ji/samples.js` 保留原声采样，开启声音后按当前片长合成。若修改《逐光五千年》的 `score.js`，需同步更新缓存或移除旧缓存，演示也可直接用原始合成器播放。
 6. 在手机和电脑上分别展开、收起控件。确认右下角有足够的点击空间，画面不会重置，再测试独立入口。
 

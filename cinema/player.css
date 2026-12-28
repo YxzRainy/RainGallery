@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#030405;overflow:hidden;touch-action:none;color:white;color-scheme:dark}
+body{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;place-items:center}
+#stage,#poster{grid-area:1/1;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);overflow:hidden}
+.fluid #stage,.fluid #poster{width:100vw;height:100vh}
+#stage>*{height:100%;width:100%;display:block;touch-action:none}
+#poster{object-fit:cover;pointer-events:none;position:relative;z-index:1}
+button,input,select{touch-action:manipulation;cursor:pointer;accent-color:white;color:inherit}
+button{display:grid;place-items:center;border:0;background:transparent;padding:0;width:42px;height:42px;filter:drop-shadow(0 1px 4px #0009);opacity:.9}
+button:hover,button:focus-visible{opacity:1}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#gallery-play{position:fixed;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);height:62px;width:62px;background:rgba(0,0,0,.38);border:1px solid #ffffff6b;border-radius:100%;backdrop-filter:blur(7px)}
+#gallery-play svg{width:27px;height:27px}
+#gallery-play:disabled{width:38px;height:38px;border:2px solid #fff5;border-top-color:white;animation:spin .8s infinite linear;cursor:wait;background:transparent;backdrop-filter:none}
+#gallery-play:disabled svg{visibility:hidden}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(1turn)}}
+#gallery-toggle,#gallery-sound{position:fixed;z-index:2;right:max(10px,env(safe-area-inset-right))}
+#gallery-toggle{bottom:max(10px,env(safe-area-inset-bottom))}
+#gallery-sound{top:max(10px,env(safe-area-inset-top))}
+#bar{position:fixed;z-index:2;bottom:max(10px,env(safe-area-inset-bottom));width:min(650px,100% - 126px);display:flex;gap:5px;align-items:center;border-radius:23px;padding:0 9px 0 3px;background:#090b10a6;backdrop-filter:blur(14px)}
+#bar button{flex-shrink:0}
+#bar output{font:12px ui-monospace,monospace;margin:0 8px;white-space:nowrap}
+input{min-width:26px;flex:1;margin:0;height:38px;touch-action:none}
+select{font:inherit;border:0;background:transparent;max-width:85px}
+[data-gallery-ui=hidden] #bar,[hidden]{display:none!important}
+@media(max-width:570px){#bar{width:calc(100% - 92px);left:12px;gap:0}#bar button{width:34px}#bar output{font-size:11px;margin:0 4px}#bar select{max-width:66px;font-size:12px}}

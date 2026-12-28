@@ -633,5 +633,210 @@
         "label": "双剑交锋"
       }
     ]
+  },
+  {
+    "id": "bunker-001",
+    "zh": {
+      "title": "绝密地堡 001 · 负手凌云",
+      "description": "锁链崩断，黄色生物冲出地堡，飞上云端。片尾可转动镜头，切换六个动作。"
+    },
+    "en": {
+      "title": "Bunker 001 · Ascension",
+      "description": "Break free of the bunker and rise above the clouds. Orbit the character and try six poses after the final shot."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL",
+      "Three.js"
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "app.js?v=15481b12b8"
+    ],
+    "cover": "bunker-001/cover.webp?v=0d9af0a93",
+    "thumb": "bunker-001/thumb.webp?v=76de1d45b",
+    "demoUrl": "bunker-001/?v=2ad975d462",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/bunker-001",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "掌心金光"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "view-1.webp",
+        "label": "封印之门"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "view-2.webp",
+        "label": "穿云而上"
+      }
+    ]
+  },
+  {
+    "id": "abyss-dragon",
+    "zh": {
+      "title": "渊墟黑龙 · 万年苏醒",
+      "description": "持刀的行者跃向黑龙。拖动画面换个角度，观察刀尖和龙眼交锋的一瞬。"
+    },
+    "en": {
+      "title": "Abyssal Dragon · Awakening",
+      "description": "A swordsman leaps at the waking dragon. Drag to orbit the blade and the dragon’s eye."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL",
+      "Three.js"
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "app.js?v=009e208ebf"
+    ],
+    "cover": "abyss-dragon/cover.webp?v=c39860f99",
+    "thumb": "abyss-dragon/thumb.webp?v=e335560a7",
+    "demoUrl": "abyss-dragon/?v=be073a074c",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/abyss-dragon",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "刀锋与龙眼"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "view-1.webp",
+        "label": "持盾行者"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "view-2.webp",
+        "label": "黑龙出渊"
+      }
+    ]
+  },
+  {
+    "id": "su7-ultra",
+    "zh": {
+      "title": "SU7 Ultra · 奶龙竞速",
+      "description": "从车手特写切到驾驶舱，跟着奶龙冲过弯道，在直道上点燃尾焰。"
+    },
+    "en": {
+      "title": "SU7 Ultra · Race Day",
+      "description": "Ride with the yellow driver through a circuit of tight corners and a flame-lit straight."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL",
+      "Three.js"
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "app.js?v=9dc213e0ee"
+    ],
+    "cover": "su7-ultra/cover.webp?v=dcf5bbe56",
+    "thumb": "su7-ultra/thumb.webp?v=78de82609",
+    "demoUrl": "su7-ultra/?v=4f86c64c21",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/su7-ultra",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "车手特写"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "view-1.webp",
+        "label": "侧轮过弯"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "view-2.webp",
+        "label": "直道尾焰"
+      }
+    ]
+  },
+  {
+    "id": "vanta-gt",
+    "zh": {
+      "title": "VANTA GT · 向晚",
+      "description": "车手在车库里眨了眨眼。两辆车穿过雨幕，冲向高架桥尽头的夕阳。"
+    },
+    "en": {
+      "title": "VANTA GT · Dusk",
+      "description": "The driver winks in the garage. Two cars race through the rain and out into the sunset."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL",
+      "Three.js"
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "app.js?v=c80bdef703"
+    ],
+    "cover": "vanta-gt/cover.webp?v=e58a2c9b0",
+    "thumb": "vanta-gt/thumb.webp?v=ae6a70538",
+    "demoUrl": "vanta-gt/?v=7d66baf7ed",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/vanta-gt",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "车库眨眼"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "view-1.webp",
+        "label": "雨夜追逐"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "view-2.webp",
+        "label": "高架落日"
+      }
+    ]
+  },
+  {
+    "id": "awakening-vi",
+    "zh": {
+      "title": "机械神明 · 觉醒 Ⅵ",
+      "description": "机甲踏地挣断腕链，在夜空中击飞黄色生物。沿用《断链与击飞》定稿的 1049 帧时间线。"
+    },
+    "en": {
+      "title": "Mechanical Deity · Awakening VI",
+      "description": "The machine breaks its chains and strikes the yellow creature above the city. This scene follows the final 1,049-frame cut."
+    },
+    "tags": [
+      "WebGL 2",
+      "GLSL",
+      "WebAssembly"
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "app.js?v=8226e662e6"
+    ],
+    "cover": "awakening-vi/cover.webp?v=7dee824c5",
+    "thumb": "awakening-vi/thumb.webp?v=4d9a1ad4b",
+    "demoUrl": "awakening-vi/?v=acbf103643",
+    "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/awakening-vi",
+    "stills": [
+      {
+        "image": "cover.webp",
+        "thumbnail": "thumb.webp",
+        "label": "空中交锋"
+      },
+      {
+        "image": "view-1.webp",
+        "thumbnail": "view-1.webp",
+        "label": "机械关节"
+      },
+      {
+        "image": "view-2.webp",
+        "thumbnail": "view-2.webp",
+        "label": "面甲苏醒"
+      }
+    ]
   }
 ]

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" data-build="c80bdef703" data-gallery-ui="hidden">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VANTA GT · 向晚</title>
+<link rel="stylesheet" href="../cinema/player.css?v=6f8a0be57">
+<link rel="modulepreload" href="./app.js?v=c80bdef703">
+<link rel="preload" href="gt.glb" as="fetch" crossorigin>
+<link rel="preload" href="../cinema/yellow-v4.glb" as="fetch" crossorigin>
+<link rel="preload" href="evening.hdr" as="fetch" crossorigin>
+<body data-work="vanta-gt" class="wide">
+<main id="stage"></main>
+<img id="poster" alt="VANTA GT · 向晚" src="cover.webp" fetchpriority="high">
+<button id="gallery-play" aria-label="载入中" disabled></button>
+<button id="gallery-sound" hidden></button>
+<button id="gallery-toggle" hidden></button>
+<div id="bar" hidden>
+  <button id="play"></button>
+  <input id="timeline" type="range" aria-label="播放进度" min="0" value="0" step="0.01">
+  <output id="clock"></output>
+  <button id="wide"></button>
+</div>
+<script src="../cinema/player.js?v=569bff325"></script>
+</body>
+</html>
