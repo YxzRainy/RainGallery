@@ -1,6 +1,6 @@
 # RainGallery
 
-[在雨宙中打开](https://rainxen.cn/code) · [在线画廊](https://yxzrainy.github.io/RainGallery/)
+[进入雨宙画廊](https://rainxen.cn/code)
 
 <table>
   <tr>
