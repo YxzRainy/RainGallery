@@ -1,21 +1,25 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-studio="eclipse">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>蚀日</title>
+  <title>蚀日 · 玄锋</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../gallery-film.css">
-  <link rel="stylesheet" href="../gallery-minimal.css">
-  <script src="../gallery-minimal.js?v=3" data-ui="#controls"></script>
-  <script defer src="../gallery-film.js?v=3"></script>
+  <link rel="stylesheet" href="../gallery-stage-ui.css?v=33f1494e0d">
+  <link rel="stylesheet" href="../gallery-stage.css?v=d681600ea2">
+  <script src="../gallery-stage-ui.js?v=75626a24d8" data-ui="#controls"></script>
+  <script defer src="../gallery-stage.js?v=1dd3762537"></script>
+  <script defer src="./app.js?v=247308d696"></script>
+  <script defer src="./maps.js?v=aef8449372"></script>
+  <script defer src="./mesh.js?v=973a172738"></script>
 </head>
 <body>
-  <video muted autoplay playsinline loop poster="./cover.webp" data-avc="640033" aria-label="蚀日，点击或按空格播放和暂停"></video>
-  <nav id="controls" aria-label="播放控制">
-    <button id="play" title="播放或暂停 (空格)">播放</button>
-    <input id="seek" type="range" min="0" step="0.01" value="0" disabled aria-label="播放进度">
+  <canvas tabindex="0" aria-label="蚀日 · 玄锋，空格播放或暂停，左右键逐帧查看"></canvas>
+  <nav id="controls" aria-label="运镜控制">
+    <button id="play" type="button">播放</button>
+    <input id="seek" type="range" min="0" max="31" step="0.001" value="0" aria-label="运镜进度">
   </nav>
-  <button id="retry" hidden>重新加载</button>
+  <button id="sound" data-mix="./fx.mp3?v=95f0f518f3" type="button" hidden aria-pressed="false">音效</button>
+  <button id="retry" type="button" hidden>重新加载</button>
 </body>
 </html>

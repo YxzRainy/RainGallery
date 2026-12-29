@@ -512,84 +512,109 @@
   {
     "id": "eclipse",
     "zh": {
-      "title": "蚀日",
-      "description": "剑格上的日轮咬合，金光沿剑脊亮起。"
+      "title": "蚀日 · 玄锋",
+      "description": "镜头掠过草海，俯冲进深渊。雷电牵起残片，长剑在日食下合拢，横悬云海。"
     },
     "en": {
-      "title": "Eclipse",
-      "description": "The rings in the guard lock together and a line of gold runs along the blade."
+      "title": "Eclipse · Obsidian Edge",
+      "description": "The camera skims the grass and dives into a chasm. Lightning draws the shards together beneath an eclipse. The sword turns level above the clouds."
     },
     "tags": [
-      "Metal",
-      "60 fps"
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
     ],
-    "cover": "eclipse/cover.webp?v=70782c123",
-    "thumb": "eclipse/thumb.webp?v=f4f09db85",
-    "demoUrl": "eclipse/?v=8924a03536",
+    "cover": "eclipse/cover.webp?v=868751022",
+    "thumb": "eclipse/thumb.webp?v=8dcd80abb",
+    "demoUrl": "eclipse/?v=ed7646939f",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/eclipse",
     "stills": [
       {
         "image": "cover.webp",
         "thumbnail": "thumb.webp",
-        "label": "巨剑蚀日"
+        "label": "云海悬剑"
       },
       {
         "image": "view-1.webp",
         "thumbnail": "small-1.webp",
-        "label": "云间悬剑"
+        "label": "掠过草海"
       },
       {
         "image": "view-2.webp",
         "thumbnail": "small-2.webp",
-        "label": "金色铭文"
+        "label": "日蚀合剑"
       },
       {
         "image": "view-3.webp",
         "thumbnail": "small-3.webp",
-        "label": "剑格轮盘"
+        "label": "日轮剑格"
       }
-    ]
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "../gallery-stage-ui.css?v=33f1494e0d",
+      "../gallery-stage.css?v=d681600ea2",
+      "../gallery-stage-ui.js?v=75626a24d8",
+      "../gallery-stage.js?v=1dd3762537",
+      "./app.js?v=247308d696",
+      "./maps.js?v=aef8449372",
+      "./mesh.js?v=973a172738",
+      "./scene.bin?v=c075cffd2f"
+    ],
+    "preloadScene": true
   },
   {
     "id": "frost-chi",
     "zh": {
-      "title": "霜螭",
-      "description": "从赤热锻坯到冰蓝刀锋，银螭在护手上合拢。"
+      "title": "霜螭 · 悬锋",
+      "description": "断刀坠入山谷，银鳞与刀刃重新合拢。冰崖崩落，刀身悬在冰面上。"
     },
     "en": {
-      "title": "Frost Chi",
-      "description": "Hot steel cools to an icy blue as a silver dragon coils around the guard."
+      "title": "Frost Chi · Suspended Edge",
+      "description": "A broken saber falls into a valley. Scales and shards lock into place as the cliffs collapse, leaving the blade suspended over the ice."
     },
     "tags": [
-      "Metal",
-      "60 fps"
+      "WebGL 2",
+      "GLSL",
+      "Web Audio"
     ],
-    "cover": "frost-chi/cover.webp?v=dbe640cec",
-    "thumb": "frost-chi/thumb.webp?v=d2dbb1b29",
-    "demoUrl": "frost-chi/?v=1c80f54d29",
+    "cover": "frost-chi/cover.webp?v=aa066b4f2",
+    "thumb": "frost-chi/thumb.webp?v=4ae47f335",
+    "demoUrl": "frost-chi/?v=ddb76c18cb",
     "sourceUrl": "https://github.com/YxzRainy/RainGallery/tree/main/frost-chi",
     "stills": [
       {
         "image": "cover.webp",
         "thumbnail": "thumb.webp",
-        "label": "银螭衔珠"
+        "label": "碎刃归位"
       },
       {
         "image": "view-1.webp",
         "thumbnail": "small-1.webp",
-        "label": "赤铁锻打"
+        "label": "坠入山谷"
       },
       {
         "image": "view-2.webp",
         "thumbnail": "small-2.webp",
-        "label": "水中淬刃"
+        "label": "冰面开裂"
       },
       {
         "image": "view-3.webp",
         "thumbnail": "small-3.webp",
-        "label": "寒锋出鞘"
+        "label": "冰谷悬锋"
       }
-    ]
+    ],
+    "renderer": "webgl2",
+    "preload": [
+      "../gallery-stage-ui.css?v=33f1494e0d",
+      "../gallery-stage.css?v=d681600ea2",
+      "../gallery-stage-ui.js?v=75626a24d8",
+      "../gallery-stage.js?v=1dd3762537",
+      "./app.js?v=c0aa5dd8e9",
+      "./mesh.js?v=bafd8c7d70",
+      "./scene.bin?v=12f92e6fe6"
+    ],
+    "preloadScene": true
   },
   {
     "id": "qian-ji",

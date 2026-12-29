@@ -1,0 +1,97 @@
+/* The glyph moves independently of its touch target. */
+:root {
+  --corner-edge: clamp(8px, 1.25vmin, 18px);
+  --corner-right: max(var(--corner-edge), env(safe-area-inset-right));
+  --corner-top: max(var(--corner-edge), env(safe-area-inset-top));
+}
+html button.gallery-corner {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483646;
+  right: var(--corner-right);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Align with CodeArtwork's 44px touch target in Rainverse. */
+html[data-gallery-playback] { --corner-edge: 8px }
+html[data-gallery-browse], html[data-gallery-browse] body {
+  touch-action: pan-x pinch-zoom;
+  overscroll-behavior-y: contain;
+}
+html button.gallery-corner[hidden] { display: none }
+#gallery-sound, #gallery-play { top: var(--corner-top) }
+#gallery-play { right: calc(var(--corner-right) + 44px) }
+html:not([data-gallery-playback="idle"]):has(#gallery-sound[hidden]) #gallery-play { right: var(--corner-right) }
+#gallery-play .line :is(.start, .pause) { stroke: none; fill: currentColor }
+#gallery-play .edge :is(.start, .pause) { stroke-width: 1.5 }
+#gallery-play :is(.start, .pause, .replay) { transform-origin: center }
+#gallery-play .pause, #gallery-play .replay,
+[data-gallery-playback="playing"] #gallery-play .start,
+[data-gallery-playback="ended"] #gallery-play .start { opacity: 0; transform: scale(.65) }
+[data-gallery-playback="playing"] #gallery-play .pause,
+[data-gallery-playback="ended"] #gallery-play .replay { opacity: 1; transform: none }
+html[data-gallery-playback="idle"] #gallery-play {
+  inset: 0;
+  margin: auto;
+  width: 52px;
+  height: 52px;
+}
+[data-gallery-playback="idle"] #gallery-play svg { width: 30px; height: 30px }
+[data-gallery-playback]:not([data-gallery-playback="idle"]) #gallery-play svg { width: 19px; height: 19px }
+[data-gallery-playback="idle"] #gallery-play .edge .start { stroke-width: .9 }
+@media (max-width: 540px) {
+  [data-gallery-playback="idle"] #gallery-play svg { width: 26px; height: 26px }
+}
+/* Keep a single play target when the timeline is expanded. */
+html[data-gallery-playback] #controls :is(#play, #toggle),
+html[data-gallery-playback] :is(#imm-pause, #immersive-pause) { display: none }
+html[data-gallery-playback][data-studio="aurelis"] #imm-exit {
+  right: calc(var(--corner-right) + 88px);
+  background: transparent;
+  color: white;
+}
+html[data-gallery-playback] #retry { z-index: 2147483647 }
+#gallery-toggle { bottom: max(var(--corner-edge), env(safe-area-inset-bottom)) }
+html[data-boot=loading] .gallery-corner { visibility: hidden }
+html button.gallery-corner:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+html button.gallery-corner:disabled { opacity: .65; cursor: progress }
+html button.gallery-corner svg {
+  display: block; width: 22px; height: 22px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+}
+.gallery-corner .edge { stroke: rgb(6 12 20 / 48%); stroke-width: 3.3 }
+.gallery-corner .line { opacity: .94 }
+#gallery-sound .waves { transform-origin: 13px 12px }
+#gallery-sound .quiet { transform-origin: 18.5px 12px }
+#gallery-toggle .iris, #gallery-toggle .lid { transform-origin: 12px 13px }
+#gallery-sound[aria-pressed=false] .waves,
+#gallery-sound[aria-pressed=true] .quiet { opacity: 0; transform: scale(.55) }
+#gallery-toggle[aria-expanded=false] .iris,
+#gallery-toggle[aria-expanded=true] .lid { opacity: 0; transform: scaleY(.08) }
+@media (forced-colors: active) {
+  html button.gallery-corner { background: ButtonFace; color: ButtonText }
+  .gallery-corner .edge { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-corner svg, .gallery-corner svg > g > * {
+    transition: transform .2s cubic-bezier(.2,.85,.3,1.16), opacity .14s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #gallery-play:hover .start { transform: translateX(.85px) scale(1.06) }
+    [data-gallery-playback="playing"] #gallery-play:hover .pause { transform: scaleX(1.14) }
+    [data-gallery-playback="ended"] #gallery-play:hover .replay { transform: rotate(-18deg) }
+    #gallery-sound[aria-pressed=true]:hover .waves { transform: scale(1.16) }
+    #gallery-sound[aria-pressed=false]:hover .quiet { transform: rotate(12deg) scale(1.12) }
+    #gallery-toggle:hover svg { transform: scale(1.1) }
+  }
+  html button.gallery-corner:active svg { transform: scale(.9); transition-duration: 65ms }
+}

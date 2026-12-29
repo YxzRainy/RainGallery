@@ -1,0 +1,12 @@
+:root { color-scheme:dark; background:#040609; font:14px system-ui,sans-serif }
+body { margin:0; overflow:hidden }
+canvas { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:100vw; height:100vh; height:100dvh; display:block; cursor:pointer; touch-action:manipulation }
+#controls {
+  position:fixed; left:max(16px, env(safe-area-inset-left)); bottom:max(16px, env(safe-area-inset-bottom));
+  display:flex; gap:8px; align-items:center; width:min(490px, calc(100vw - 112px));
+  padding:2px 12px; background:rgb(7 13 19 / 76%); border:1px solid #ffffff29; border-radius:22px
+}
+#controls input { flex:1; height:40px; min-width:0; accent-color:#e5eef4; margin:0 }
+button { color:white; border:none; background:none; font:inherit; cursor:pointer; min-height:40px; touch-action:manipulation }
+#retry { position:fixed; top:50%; left:50%; translate:-50% -50%; padding:8px 16px; border-radius:14px; background:#15212b }
+:focus-visible { outline:2px solid #aff6ea; outline-offset:-3px }
